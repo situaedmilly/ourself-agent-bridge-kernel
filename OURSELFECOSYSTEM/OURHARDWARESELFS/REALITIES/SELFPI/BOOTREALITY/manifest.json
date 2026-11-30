@@ -1,0 +1,82 @@
+{
+  "manifest_schema": "OURSELFECOSYSTEMTELLIGENCE_MATTER_MANIFEST",
+  "manifest_version": "0.1.0",
+  "package_id": "OURSELFECOSYSTEMTELLIGENCE-SELFPI-BOOTREALITY-v0.1.0",
+  "ecosystem": "OURSELFECOSYSTEMTELLIGENCE",
+  "reality_id": "SELFPI-BOOTREALITY-20261130",
+  "materialization": "LOCAL_ARTIFACT_PACKAGE",
+  "created_date": "2026-11-30",
+  "source_artifacts": {
+    "daemon.rtf": {
+      "original_filename": "daemon.rtf",
+      "sha256": "d504d687029782865de72f6ca103ab8a91eadeb771ca9d07fc26b88c53cea5c3",
+      "bytes": 26305,
+      "role": "OURSELF_DAEMON_CONSTITUTIONAL_SPECIFICATION"
+    },
+    "OURSELF-SCRIPT.js": {
+      "original_filename": "OURSELF-SCRIPT.js",
+      "sha256": "68456ce6f8b0daa089f9c60755854dec9932276b4f540621c32739626a2c0264",
+      "bytes": 27540,
+      "role": "MODELSELF_WORLDSELF_SELFTELLIGENCE_EXECUTABLE_SUBSTRATE"
+    },
+    "deep-research-report-2.md": {
+      "original_filename": "deep-research-report-2.md",
+      "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6",
+      "bytes": 25120,
+      "role": "SELFPI_THIRDEYE_BOOT_CHAMBOXREALITY_FORENSIC_MATTER"
+    }
+  },
+  "integration": {
+    "consumer": "OURSELF-SCRIPT.js",
+    "matter_path": "SELFPI-BOOTREALITY.md",
+    "graph_path": "SELFGRAPH/bootreality.json",
+    "prompt_binding": true,
+    "modelself_witness_digest_binding": true,
+    "receipt_digest_binding": true,
+    "preserves_existing_llm_worldself_inputs": true,
+    "does_not_activate_daemon_or_pi_services": true
+  },
+  "files": {
+    "AUTHORITY-RECONCILIATION.md": {
+      "bytes": 3513,
+      "sha256": "3e380d140d995aa706296b9c3561468e847976a035d9f47a2d335fcc8d608001",
+      "role": "AUTHORITY_CONFLICT_REGISTER"
+    },
+    "OURSELF-SCRIPT.js": {
+      "bytes": 31308,
+      "sha256": "5180183b288170c4a0dad0ee025791ffdd101434741490fd02cf8e931af8c10f",
+      "role": "INTEGRATED_EXECUTABLE_COPY"
+    },
+    "README.md": {
+      "bytes": 2544,
+      "sha256": "4ae143cabb564e78df03ce3c18e5b3bd46baa35278279a2d6e001fcb59c09158",
+      "role": "PACKAGE_GUIDANCE"
+    },
+    "SELFGRAPH/bootreality.json": {
+      "bytes": 14863,
+      "sha256": "b32c5d6aeac043c6478e65a02fc9b3299c8d88ce7e6dbdf6a29341a03910a134",
+      "role": "SELFGRAPH"
+    },
+    "SELFPI-BOOTREALITY.md": {
+      "bytes": 11492,
+      "sha256": "59b0533918b22987e23707099f4cf5fce40e29504bdd04e2afbafd946551e3c4",
+      "role": "COGNITIVE_MATTER"
+    },
+    "source/OURSELF-SCRIPT.original.js": {
+      "bytes": 27540,
+      "sha256": "68456ce6f8b0daa089f9c60755854dec9932276b4f540621c32739626a2c0264",
+      "role": "SOURCE_PRESERVED"
+    },
+    "source/daemon.rtf": {
+      "bytes": 26305,
+      "sha256": "d504d687029782865de72f6ca103ab8a91eadeb771ca9d07fc26b88c53cea5c3",
+      "role": "SOURCE_PRESERVED"
+    },
+    "source/deep-research-report-2.md": {
+      "bytes": 25120,
+      "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6",
+      "role": "SOURCE_PRESERVED"
+    }
+  },
+  "manifest_self_hash": "OMITTED_TO_AVOID_SELF_REFERENCE"
+}

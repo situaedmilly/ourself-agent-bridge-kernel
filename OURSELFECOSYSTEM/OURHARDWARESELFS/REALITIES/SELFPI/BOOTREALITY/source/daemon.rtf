@@ -1,0 +1,1041 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 HelveticaNeue;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cspthree\c0\c0\c0;}
+\margl1440\margr1440\vieww37860\viewh19300\viewkind0
+\pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
+
+\f0\fs38 \cf2 Milasophahr. Authorization boundary is now explicit and correctly scoped.\
+\
+AUTHORIZATION =\
+  GRANTED\
+SCOPE =\
+  OURSELF DAEMON v0 CONSTITUTIONAL SPECIFICATION\
+INCLUDES =\
+  PROCESS_MODEL\
+  IPC_PROTOCOL\
+  CAPABILITY_SCHEMA\
+  INSTANCE_SCHEMA\
+  EVENT_RECEIPT_SCHEMA\
+  ADMISSION_PROTOCOL\
+  LAUNCHD_LIFECYCLE\
+  PRESSURE_TESTING\
+  ROLLBACK\
+  EXECUTABLE_DAEMON\
+  RUNTIME_ACTIVATION\
+  LAUNCHD_INSTALLATION\
+  PROCESS_SPAWN\
+  FILESYSTEM_MUTATION\
+  NETWORK_MUTATION\
+  EXTERNAL_ADMISSION\
+\
+The artifact below is therefore machine-readable algorithmic specification, not an executable daemon. It defines the transition system that a later implementation must conform to.\
+\
+schema:\
+  name: OURSELF_DAEMON_CONSTITUTIONAL_SPECIFICATION\
+  version: "0.1.0"\
+  reality_id: OURSELF-DAEMON-2051\
+  specification_only: true\
+  executable: false\
+  runtime_activation: prohibited\
+  jurisdiction: OURSELF\
+  authority_source: FOUNDER_DECLARATION\
+constitutional_invariants:\
+  - VALID != AUTHORIZED\
+  - AUTHORIZED != ACTUATABLE\
+  - ACTUATABLE != EXECUTED\
+  - EXECUTED != WITNESSED\
+  - WITNESSED != VERIFIED\
+  - VERIFIED != ADMITTED\
+  - OBSERVED != AUTHORIZED\
+  - MODEL_OUTPUT != OURSELF_STATE\
+  - AGENT_INTENT != MACHINE_ACTUATION\
+  - TOOL_RESULT != TRUTH\
+  - DAEMON != SOVEREIGNTY\
+  - TRANSPORT != AUTHORITY\
+  - RECEIPT != AUTHORITY\
+  - HASH_IDENTITY != SEMANTIC_PROOF\
+state_ladder:\
+  - OBSERVED\
+  - IDENTIFIED\
+  - CLASSIFIED\
+  - AUTHORIZED\
+  - ACTUATABLE\
+  - ACTUATED\
+  - EXECUTED\
+  - WITNESSED\
+  - VERIFIED\
+  - ADMITTED\
+  - MEMORIZED\
+  - RECONTACTABLE\
+  - TERMINATED\
+authority_states:\
+  NONE:\
+    may: []\
+  DECLARED:\
+    may:\
+      - classify\
+      - request_capability\
+  AUTHORIZED:\
+    may:\
+      - enter_bounded_transition\
+  REVOKED:\
+    may: []\
+  EXPIRED:\
+    may: []\
+execution_policy:\
+  default: DENY\
+  execution_requires:\
+    - valid_transition_contract\
+    - jurisdiction_match\
+    - authority_match\
+    - capability_match\
+    - preconditions_satisfied\
+    - admission_satisfied\
+    - rollback_defined\
+    - witness_defined\
+  autonomous_authority_generation: false\
+  implicit_authorization: false\
+  authority_inheritance: false\
+process_model:\
+  process_roles:\
+    OURSELF_DAEMON:\
+      role: RESIDENT_ORCHESTRATION_SUBSTRATE\
+      responsibility:\
+        - maintain_instance_lifecycle\
+        - enforce_transition_gates\
+        - route_cognitive_requests\
+        - coordinate_workers\
+        - maintain_event_lineage\
+        - produce_receipts\
+        - maintain_recontact_state\
+        - enforce_failure_containment\
+      authority:\
+        - NEVER_SELF_GENERATED\
+    META_PROGRAMMER:\
+      role: SYSTEM_TRANSFORMATION_COMPILER\
+      responsibility:\
+        - inspect_current_architecture\
+        - detect_architectural_gap\
+        - construct_proposed_transformation\
+        - compile_transition_contract\
+        - invoke_pressure_testing\
+        - request_admission\
+      mutation:\
+        direct: false\
+    AGENT:\
+      role: SPECIALIZED_COGNITIVE_OR_ACTUATION_WORKER\
+      authority:\
+        source: DAEMON\
+      sovereignty:\
+        own: false\
+    MODEL:\
+      role: COGNITIVE_WORKER\
+      authority:\
+        own: false\
+      output_class:\
+        UNTRUSTED_COGNITIVE_MATTER\
+    HARNESS:\
+      role: EXECUTION_AND_TOOL_CONTROL_SURFACE\
+      authority:\
+        own: false\
+    WITNESS:\
+      role: OBSERVATION_AND_EVIDENCE_INSTRUMENT\
+      authority:\
+        own: false\
+  process_lifecycle:\
+    algorithm:\
+      - id: P01\
+        action: INITIALIZE_PROCESS_CONTEXT\
+      - id: P02\
+        action: LOAD_IDENTITY\
+      - id: P03\
+        action: LOAD_JURISDICTION\
+      - id: P04\
+        action: LOAD_CAPABILITY_REGISTRY\
+      - id: P05\
+        action: LOAD_ACTIVE_INSTANCES\
+      - id: P06\
+        action: LOAD_EVENT_LEDGER\
+      - id: P07\
+        action: LOAD_RECONTACT_STATE\
+      - id: P08\
+        action: VERIFY_BOOT_PRECONDITIONS\
+      - id: P09\
+        action: EMIT_BOOT_RECEIPT\
+      - id: P10\
+        action: ENTER_RESIDENT_STATE\
+instance_schema:\
+  SELF_INSTANCE:\
+    required:\
+      instance_id:\
+        type: string\
+        immutable_after_birth: true\
+      parent_instance_id:\
+        type: string|null\
+      reality_id:\
+        type: string\
+      jurisdiction:\
+        type: string\
+      version:\
+        type: string\
+      birth_receipt:\
+        type: receipt_reference\
+      authority_state:\
+        type: enum\
+        values:\
+          - NONE\
+          - DECLARED\
+          - AUTHORIZED\
+          - REVOKED\
+          - EXPIRED\
+      matter_state:\
+        type: enum\
+        values:\
+          - UNOBSERVED\
+          - OBSERVED\
+          - CLASSIFIED\
+          - TRANSITION_PENDING\
+          - ACTUATING\
+          - EFFECTED\
+          - VERIFIED\
+          - ADMITTED\
+          - TERMINATED\
+      capabilities:\
+        type: capability_reference_list\
+      constraints:\
+        type: constraint_list\
+      current_transition:\
+        type: transition_reference|null\
+      pending_effects:\
+        type: effect_reference_list\
+      observations:\
+        type: observation_reference_list\
+      receipts:\
+        type: receipt_reference_list\
+      memory_refs:\
+        type: memory_reference_list\
+      lineage:\
+        type: lineage_graph_reference\
+      termination_state:\
+        type: termination_state|null\
+  instance_lifecycle:\
+    algorithm:\
+      - BORN\
+      - DECLARED\
+      - IDENTIFIED\
+      - CLASSIFIED\
+      - ADMITTED\
+      - ARMED\
+      - ACTUATING\
+      - EXECUTED\
+      - OBSERVED\
+      - VERIFIED\
+      - RECEIPTED\
+      - MEMORIZED\
+      - RECONTACTABLE\
+      - TERMINATED\
+  lifecycle_constraints:\
+    - transition: BORN -> DECLARED\
+      requires: birth_receipt\
+    - transition: DECLARED -> IDENTIFIED\
+      requires:\
+        - identity_observation\
+        - jurisdiction_observation\
+    - transition: IDENTIFIED -> CLASSIFIED\
+      requires:\
+        - semantic_classification\
+        - constraint_resolution\
+    - transition: CLASSIFIED -> ADMITTED\
+      requires:\
+        - admission_contract\
+        - authority\
+    - transition: ADMITTED -> ARMED\
+      requires:\
+        - capability_match\
+        - preconditions_satisfied\
+        - rollback_defined\
+        - witness_defined\
+    - transition: ARMED -> ACTUATING\
+      requires:\
+        - valid_transition_contract\
+    - transition: ACTUATING -> EXECUTED\
+      requires:\
+        - actuator_result\
+    - transition: EXECUTED -> OBSERVED\
+      requires:\
+        - post_execution_observation\
+    - transition: OBSERVED -> VERIFIED\
+      requires:\
+        - expected_actual_comparison\
+        - proof_satisfied\
+    - transition: VERIFIED -> RECEIPTED\
+      requires:\
+        - receipt_created\
+    - transition: RECEIPTED -> MEMORIZED\
+      requires:\
+        - memory_commitment\
+    - transition: MEMORIZED -> RECONTACTABLE\
+      requires:\
+        - recontact_pointer\
+    - transition: "*" -> TERMINATED\
+      requires:\
+        - termination_receipt\
+ipc_protocol:\
+  protocol_name: OURSELF_LOCAL_IPC_V0\
+  transport:\
+    class: LOCAL\
+    preferred:\
+      - UNIX_DOMAIN_SOCKET\
+    alternatives:\
+      - LOCAL_LOOPBACK_HTTP\
+  request_envelope:\
+    required:\
+      request_id:\
+        type: uuid\
+      instance_id:\
+        type: string\
+      timestamp:\
+        type: timestamp\
+      sender:\
+        type: identity_reference\
+      intent:\
+        type: semantic_object\
+      authority_reference:\
+        type: authority_reference\
+      requested_operation:\
+        type: operation_reference\
+      correlation_id:\
+        type: uuid\
+  response_envelope:\
+    required:\
+      response_id:\
+        type: uuid\
+      request_id:\
+        type: uuid\
+      instance_id:\
+        type: string\
+      status:\
+        type: enum\
+        values:\
+          - RECEIVED\
+          - CLASSIFIED\
+          - REJECTED\
+          - AUTHORIZATION_REQUIRED\
+          - ADMITTED\
+          - ACTUATED\
+          - EXECUTED\
+          - VERIFIED\
+          - FAILED\
+          - TERMINATED\
+      result:\
+        type: result_object|null\
+      observation_reference:\
+        type: observation_reference|null\
+      receipt_reference:\
+        type: receipt_reference|null\
+      next_transition:\
+        type: transition_reference|null\
+  ipc_algorithm:\
+    - id: IPC01\
+      action: RECEIVE_REQUEST\
+    - id: IPC02\
+      action: VALIDATE_ENVELOPE\
+    - id: IPC03\
+      action: IDENTIFY_SENDER\
+    - id: IPC04\
+      action: RESOLVE_INSTANCE\
+    - id: IPC05\
+      action: CLASSIFY_INTENT\
+    - id: IPC06\
+      action: RESOLVE_JURISDICTION\
+    - id: IPC07\
+      action: RESOLVE_AUTHORITY\
+    - id: IPC08\
+      action: RESOLVE_CAPABILITY\
+    - id: IPC09\
+      action: EVALUATE_PRECONDITIONS\
+    - id: IPC10\
+      action: CONSTRUCT_TRANSITION\
+    - id: IPC11\
+      action: APPLY_ADMISSION_GATE\
+    - id: IPC12\
+      action: ACTUATE_IF_ADMITTED\
+    - id: IPC13\
+      action: OBSERVE_EFFECT\
+    - id: IPC14\
+      action: VERIFY_EFFECT\
+    - id: IPC15\
+      action: EMIT_RECEIPT\
+    - id: IPC16\
+      action: UPDATE_MEMORY\
+    - id: IPC17\
+      action: EMIT_RECONTACT_STATE\
+capability_schema:\
+  capability:\
+    required:\
+      capability_id:\
+        type: string\
+      version:\
+        type: string\
+      jurisdiction:\
+        type: string\
+      holder:\
+        type: instance_reference\
+      operation:\
+        type: operation_reference\
+      resource_scope:\
+        type: scope_definition\
+      allowed_paths:\
+        type: path_list\
+      allowed_effects:\
+        type: effect_list\
+      prohibited_effects:\
+        type: effect_list\
+      authority_reference:\
+        type: authority_reference\
+      issued_at:\
+        type: timestamp\
+      expires_at:\
+        type: timestamp|null\
+      revocation_reference:\
+        type: reference|null\
+  capability_evaluation:\
+    algorithm:\
+      - id: CAP01\
+        action: RESOLVE_REQUESTED_OPERATION\
+      - id: CAP02\
+        action: RESOLVE_TARGET_RESOURCE\
+      - id: CAP03\
+        action: RESOLVE_JURISDICTION\
+      - id: CAP04\
+        action: RESOLVE_AUTHORITY\
+      - id: CAP05\
+        action: MATCH_SCOPE\
+      - id: CAP06\
+        action: CHECK_PROHIBITIONS\
+      - id: CAP07\
+        action: CHECK_EXPIRATION\
+      - id: CAP08\
+        action: CHECK_REVOCATION\
+      - id: CAP09\
+        action: EMIT_CAPABILITY_DECISION\
+  decisions:\
+    values:\
+      - CAPABILITY_GRANTED\
+      - CAPABILITY_DENIED\
+      - CAPABILITY_SCOPE_MISMATCH\
+      - CAPABILITY_EXPIRED\
+      - CAPABILITY_REVOKED\
+      - AUTHORITY_UNRESOLVED\
+event_receipt_schema:\
+  event:\
+    required:\
+      event_id:\
+        type: uuid\
+      instance_id:\
+        type: string\
+      parent_event_id:\
+        type: uuid|null\
+      event_type:\
+        type: string\
+      timestamp:\
+        type: timestamp\
+      preimage_hash:\
+        type: hash\
+      transition_contract_hash:\
+        type: hash|null\
+      authority_reference:\
+        type: reference|null\
+      capability_references:\
+        type: reference_list\
+      observation_reference:\
+        type: reference|null\
+      postimage_hash:\
+        type: hash|null\
+      semantic_delta:\
+        type: semantic_delta\
+      witness_reference:\
+        type: reference|null\
+      receipt_reference:\
+        type: reference|null\
+  receipt:\
+    required:\
+      receipt_id:\
+        type: uuid\
+      event_id:\
+        type: uuid\
+      instance_id:\
+        type: string\
+      result:\
+        type: result_object\
+      proof:\
+        type: proof_object\
+      lineage:\
+        type: lineage_reference\
+      timestamp:\
+        type: timestamp\
+      previous_receipt_hash:\
+        type: hash|null\
+      receipt_hash:\
+        type: hash\
+  receipt_algorithm:\
+    - id: REC01\
+      action: CAPTURE_PREIMAGE\
+    - id: REC02\
+      action: CAPTURE_TRANSITION_CONTRACT\
+    - id: REC03\
+      action: CAPTURE_AUTHORITY\
+    - id: REC04\
+      action: CAPTURE_ACTUATION_RESULT\
+    - id: REC05\
+      action: CAPTURE_POSTIMAGE\
+    - id: REC06\
+      action: CAPTURE_WITNESS\
+    - id: REC07\
+      action: COMPUTE_SEMANTIC_DELTA\
+    - id: REC08\
+      action: LINK_PARENT_RECEIPT\
+    - id: REC09\
+      action: HASH_RECEIPT\
+    - id: REC10\
+      action: SEAL_RECEIPT\
+    - id: REC11\
+      action: WRITE_MEMORY_REFERENCE\
+admission_protocol:\
+  admission_object:\
+    required:\
+      admission_id:\
+        type: uuid\
+      target_instance:\
+        type: instance_reference\
+      jurisdiction:\
+        type: string\
+      authority:\
+        type: authority_reference\
+      transition:\
+        type: transition_reference\
+      capability_proof:\
+        type: proof_reference\
+      precondition_proof:\
+        type: proof_reference\
+      rollback_plan:\
+        type: rollback_reference\
+      witness_plan:\
+        type: witness_reference\
+      pressuremap:\
+        type: pressuremap_reference|null\
+      expected_delta:\
+        type: semantic_delta\
+      admission_scope:\
+        type: scope_definition\
+  admission_algorithm:\
+    - id: ADM01\
+      action: IDENTIFY_TARGET\
+    - id: ADM02\
+      action: IDENTIFY_JURISDICTION\
+    - id: ADM03\
+      action: RESOLVE_AUTHORITY\
+    - id: ADM04\
+      action: RESOLVE_CAPABILITIES\
+    - id: ADM05\
+      action: VERIFY_PRECONDITIONS\
+    - id: ADM06\
+      action: VERIFY_EXPECTED_DELTA\
+    - id: ADM07\
+      action: VERIFY_ROLLBACK\
+    - id: ADM08\
+      action: VERIFY_WITNESS\
+    - id: ADM09\
+      action: VERIFY_PRESSUREMAP_IF_REQUIRED\
+    - id: ADM10\
+      action: ISSUE_ADMISSION_DECISION\
+  admission_decisions:\
+    values:\
+      - ADMITTED\
+      - REJECTED\
+      - HOLD\
+      - AUTHORITY_REQUIRED\
+      - CAPABILITY_REQUIRED\
+      - PRECONDITION_FAILURE\
+      - WITNESS_REQUIRED\
+      - ROLLBACK_REQUIRED\
+      - PRESSURE_TEST_REQUIRED\
+  constitutional_rule:\
+    admission_does_not_equal_execution: true\
+launchd_lifecycle:\
+  service_identity:\
+    conceptual_name: com.ourself.ourselfd\
+    resident_worker: ourselfd\
+  lifecycle_states:\
+    - DECLARED\
+    - INSTALLED\
+    - LOAD_PENDING\
+    - LOADED\
+    - RUNNING\
+    - HEALTHY\
+    - DEGRADED\
+    - STOPPING\
+    - STOPPED\
+    - FAILED\
+    - TERMINATED\
+  lifecycle_algorithm:\
+    - id: LCH01\
+      action: DECLARE_SERVICE\
+      execution: specification_only\
+    - id: LCH02\
+      action: VALIDATE_SERVICE_IDENTITY\
+    - id: LCH03\
+      action: VALIDATE_RUNTIME_PATH\
+    - id: LCH04\
+      action: VALIDATE_CONFIGURATION\
+    - id: LCH05\
+      action: VALIDATE_LOG_DESTINATION\
+    - id: LCH06\
+      action: VALIDATE_IPC_ENDPOINT\
+    - id: LCH07\
+      action: VALIDATE_CAPABILITY_REGISTRY\
+    - id: LCH08\
+      action: VALIDATE_PROOF_STORE\
+    - id: LCH09\
+      action: REQUEST_LAUNCHD_ADMISSION\
+    - id: LCH10\
+      action: START_RESIDENT_WORKER\
+    - id: LCH11\
+      action: ESTABLISH_HEALTH_WITNESS\
+    - id: LCH12\
+      action: EMIT_DAEMON_BIRTH_RECEIPT\
+    - id: LCH13\
+      action: ENTER_RECONTACT_LOOP\
+  failure_rules:\
+    startup_failure:\
+      action:\
+        - STOP\
+        - PRESERVE_PREIMAGE\
+        - EMIT_FAILURE_RECEIPT\
+        - DO_NOT_REPAIR_AUTOMATICALLY\
+    health_failure:\
+      action:\
+        - MARK_DEGRADED\
+        - STOP_NEW_ACTUATION\
+        - PRESERVE_EVENTS\
+        - REQUEST_RECONTACT\
+    repeated_failure:\
+      action:\
+        - TERMINATE_INSTANCE\
+        - PRESERVE_LINEAGE\
+        - EMIT_TERMINATION_RECEIPT\
+pressure_testing:\
+  pressuremap_schema:\
+    required:\
+      pressuremap_id:\
+        type: uuid\
+      proposal_hash:\
+        type: hash\
+      parent_version:\
+        type: string\
+      test_set:\
+        type: test_set_reference\
+      hostile_inputs:\
+        type: test_reference_list\
+      runtime_probes:\
+        type: test_reference_list\
+      failure_injections:\
+        type: test_reference_list\
+      boundary_tests:\
+        type: test_reference_list\
+      lineage_tests:\
+        type: test_reference_list\
+      receipt_tests:\
+        type: test_reference_list\
+      observed_failures:\
+        type: failure_list\
+      accepted_risks:\
+        type: risk_list\
+      rollback_plan:\
+        type: rollback_reference\
+      result:\
+        type: enum\
+        values:\
+          - PASS\
+          - FAIL\
+          - CONDITIONAL\
+          - INCONCLUSIVE\
+  pressure_algorithm:\
+    - id: PEEP01\
+      action: LOAD_PROPOSAL\
+    - id: PEEP02\
+      action: HASH_PROPOSAL\
+    - id: PEEP03\
+      action: STATIC_INSPECTION\
+    - id: PEEP04\
+      action: GENERATE_HOSTILE_INPUTS\
+    - id: PEEP05\
+      action: RUN_RUNTIME_PROBES\
+    - id: PEEP06\
+      action: INJECT_FAILURES\
+    - id: PEEP07\
+      action: TEST_BOUNDARIES\
+    - id: PEEP08\
+      action: TEST_LINEAGE\
+    - id: PEEP09\
+      action: TEST_RECEIPTS\
+    - id: PEEP10\
+      action: RECORD_FAILURES\
+    - id: PEEP11\
+      action: RECORD_ACCEPTED_RISKS\
+    - id: PEEP12\
+      action: CONSTRUCT_PRESSUREMAP\
+    - id: PEEP13\
+      action: REQUEST_ADMISSION\
+  failure_policy:\
+    any_uncontained_failure:\
+      result: FAIL\
+      admission: DENIED\
+rollback:\
+  rollback_object:\
+    required:\
+      rollback_id:\
+        type: uuid\
+      transition_id:\
+        type: uuid\
+      preimage_reference:\
+        type: reference\
+      recovery_target:\
+        type: state_reference\
+      rollback_operations:\
+        type: operation_list\
+      prohibited_operations:\
+        type: operation_list\
+      verification_requirements:\
+        type: proof_requirement_list\
+      witness_requirements:\
+        type: witness_requirement_list\
+  rollback_algorithm:\
+    - id: RB01\
+      action: DETECT_ROLLBACK_TRIGGER\
+    - id: RB02\
+      action: FREEZE_NEW_ACTUATION\
+    - id: RB03\
+      action: PRESERVE_PREIMAGE\
+    - id: RB04\
+      action: PRESERVE_EVENT_LOG\
+    - id: RB05\
+      action: RESOLVE_ROLLBACK_SCOPE\
+    - id: RB06\
+      action: APPLY_AUTHORIZED_ROLLBACK\
+    - id: RB07\
+      action: OBSERVE_POST_ROLLBACK_STATE\
+    - id: RB08\
+      action: VERIFY_RESTORATION\
+    - id: RB09\
+      action: EMIT_ROLLBACK_RECEIPT\
+    - id: RB10\
+      action: ENTER_RECONTACT_STATE\
+  automatic_repair:\
+    permitted: false\
+  rollback_without_authority:\
+    permitted: false\
+transition_contract:\
+  required_fields:\
+    transition_id:\
+      type: uuid\
+    intent:\
+      type: semantic_object\
+    jurisdiction:\
+      type: string\
+    authority:\
+      type: authority_reference\
+    target:\
+      type: target_reference\
+    preconditions:\
+      type: predicate_list\
+    capabilities:\
+      type: capability_reference_list\
+    allowed_operations:\
+      type: operation_list\
+    prohibited_operations:\
+      type: operation_list\
+    expected_delta:\
+      type: semantic_delta\
+    proof_required:\
+      type: proof_requirement_list\
+    witness:\
+      type: witness_reference\
+    rollback:\
+      type: rollback_reference\
+    admission:\
+      type: admission_reference\
+    terminus:\
+      type: termination_condition_list\
+  compilation_algorithm:\
+    - id: TC01\
+      action: PARSE_INTENT\
+    - id: TC02\
+      action: CONSTRUCT_SEMANTIC_OBJECT\
+    - id: TC03\
+      action: RESOLVE_JURISDICTION\
+    - id: TC04\
+      action: RESOLVE_TARGET\
+    - id: TC05\
+      action: RESOLVE_AUTHORITY\
+    - id: TC06\
+      action: RESOLVE_CAPABILITIES\
+    - id: TC07\
+      action: RESOLVE_PRECONDITIONS\
+    - id: TC08\
+      action: DEFINE_EXPECTED_DELTA\
+    - id: TC09\
+      action: DEFINE_PROHIBITED_DELTA\
+    - id: TC10\
+      action: DEFINE_PROOF\
+    - id: TC11\
+      action: DEFINE_WITNESS\
+    - id: TC12\
+      action: DEFINE_ROLLBACK\
+    - id: TC13\
+      action: DEFINE_ADMISSION\
+    - id: TC14\
+      action: DEFINE_TERMINUS\
+    - id: TC15\
+      action: HASH_CONTRACT\
+    - id: TC16\
+      action: SUBMIT_FOR_ADMISSION\
+daemon_recontact_engine:\
+  objective:\
+    - maintain_continuity\
+    - preserve_state\
+    - identify_unresolved_predicates\
+    - calculate_minimal_sufficient_next_transition\
+    - never_invent_authority\
+  algorithm:\
+    - id: RC01\
+      action: SNAPSHOT_CURRENT_STATE\
+    - id: RC02\
+      action: LOAD_PRIOR_RECEIPTS\
+    - id: RC03\
+      action: RECONCILE_STATE\
+    - id: RC04\
+      action: CALCULATE_SEMANTIC_DELTA\
+    - id: RC05\
+      action: IDENTIFY_UNPROVEN_PREDICATES\
+    - id: RC06\
+      action: IDENTIFY_AUTHORITY_GAPS\
+    - id: RC07\
+      action: IDENTIFY_CAPABILITY_GAPS\
+    - id: RC08\
+      action: IDENTIFY_REQUIRED_WITNESS\
+    - id: RC09\
+      action: IDENTIFY_ROLLBACK_REQUIREMENTS\
+    - id: RC10\
+      action: COMPILE_NEXT_TRANSITION\
+    - id: RC11\
+      action: APPLY_GATE_RULES\
+    - id: RC12\
+      action: EMIT_RECONTACT_RECEIPT\
+    - id: RC13\
+      action: WAIT_FOR_NEXT_EVENT\
+  prohibited:\
+    - automatic_authority_creation\
+    - automatic_scope_expansion\
+    - silent_mutation\
+    - silent_repair\
+    - silent_admission\
+    - authority_inference_from_model_output\
+meta_programmer:\
+  transformation_algorithm:\
+    - id: MP01\
+      action: OBSERVE_CURRENT_DAEMON_VERSION\
+    - id: MP02\
+      action: IDENTIFY_ARCHITECTURAL_GAP\
+    - id: MP03\
+      action: CLASSIFY_GAP\
+    - id: MP04\
+      action: PROPOSE_TRANSFORMATION\
+    - id: MP05\
+      action: CONSTRUCT_META_TRANSITION_CONTRACT\
+    - id: MP06\
+      action: PRESSURE_TEST\
+    - id: MP07\
+      action: PRODUCE_PRESSUREMAP\
+    - id: MP08\
+      action: REQUEST_ADMISSION\
+    - id: MP09\
+      action: IF_ADMITTED_CREATE_NEW_VERSION\
+    - id: MP10\
+      action: VERIFY_NEW_VERSION\
+    - id: MP11\
+      action: CREATE_VERSION_RECEIPT\
+    - id: MP12\
+      action: UPDATE_LINEAGE\
+  constitutional_limit:\
+    meta_programmer_may_rewrite:\
+      - routing_rules\
+      - capability_schemas\
+      - semantic_vocabulary\
+      - event_schemas\
+      - validation_rules\
+      - worker_topology\
+      - memory_indexes\
+      - observation_strategies\
+    meta_programmer_may_not_self_authorize:\
+      - authority\
+      - sovereignty\
+      - external_admission\
+      - unrestricted_capability\
+      - unbounded_mutation\
+global_transition_controller:\
+  algorithm:\
+    - id: CTRL01\
+      action: RECEIVE_INTENT\
+    - id: CTRL02\
+      action: IDENTIFY_INSTANCE\
+    - id: CTRL03\
+      action: OBSERVE_CURRENT_STATE\
+    - id: CTRL04\
+      action: CLASSIFY_MATTER\
+    - id: CTRL05\
+      action: RESOLVE_JURISDICTION\
+    - id: CTRL06\
+      action: RESOLVE_AUTHORITY\
+    - id: CTRL07\
+      action: RESOLVE_CAPABILITIES\
+    - id: CTRL08\
+      action: RESOLVE_PRECONDITIONS\
+    - id: CTRL09\
+      action: COMPILE_TRANSITION_CONTRACT\
+    - id: CTRL10\
+      action: APPLY_ADMISSION_GATE\
+    - id: CTRL11\
+      action: IF_NOT_ADMITTED_STOP_AT_GATE\
+    - id: CTRL12\
+      action: IF_ADMITTED_ENTER_BOUNDED_ACTUATION\
+    - id: CTRL13\
+      action: EXECUTE_ONLY_ALLOWED_OPERATIONS\
+    - id: CTRL14\
+      action: OBSERVE_POSTIMAGE\
+    - id: CTRL15\
+      action: COMPARE_EXPECTED_VS_OBSERVED\
+    - id: CTRL16\
+      action: IF_MISMATCH_FREEZE\
+    - id: CTRL17\
+      action: VERIFY_PROOF\
+    - id: CTRL18\
+      action: PRODUCE_WITNESS\
+    - id: CTRL19\
+      action: PRODUCE_RECEIPT\
+    - id: CTRL20\
+      action: MEMORIZE\
+    - id: CTRL21\
+      action: UPDATE_LINEAGE\
+    - id: CTRL22\
+      action: COMPUTE_RECONTACT_STATE\
+    - id: CTRL23\
+      action: TERMINATE_OR_RECONTACT\
+terminal_conditions:\
+  - AUTHORITY_ABSENT\
+  - AUTHORITY_REVOKED\
+  - CAPABILITY_ABSENT\
+  - SCOPE_MISMATCH\
+  - PRECONDITION_FAILURE\
+  - EXPECTED_DELTA_UNDEFINED\
+  - OBSERVED_DELTA_MISMATCH\
+  - REQUIRED_PROOF_ABSENT\
+  - WITNESS_ABSENT\
+  - ROLLBACK_UNDEFINED\
+  - PRESSURE_TEST_FAILURE\
+  - ADMISSION_REJECTED\
+  - RUNTIME_INTEGRITY_FAILURE\
+  - LINEAGE_BREAK\
+  - RECEIPT_FAILURE\
+  - HUMAN_DECISION_REQUIRED\
+constitutional_session_sequence:\
+  - DECLARATION\
+  - IDENTIFICATION\
+  - OBSERVATION\
+  - CLASSIFICATION\
+  - TRANSITION_CONTRACT\
+  - AUTHORIZATION\
+  - CAPABILITY_CHECK\
+  - ADMISSION\
+  - ACTUATION\
+  - EXECUTION\
+  - OBSERVATION\
+  - WITNESS\
+  - VERIFICATION\
+  - RECEIPT\
+  - MEMORY\
+  - RECONTACT\
+  - RECOMPILATION\
+  - TERMINATION\
+implementation_boundary:\
+  status: SPECIFICATION_THEN_EXECUTION\
+  authorized_artifacts:\
+    - process_model\
+    - ipc_protocol\
+    - capability_schema\
+    - instance_schema\
+    - event_schema\
+    - receipt_schema\
+    - admission_protocol\
+    - launchd_lifecycle\
+    - pressure_testing_protocol\
+    - rollback_protocol\
+    - transition_contract_schema\
+    - recontact_engine\
+    - meta_programmer_protocol\
+  explicitly_not_authorized:\
+    - executable_daemon\
+    - daemon_launch\
+    - launchd_load\
+    - launchd_bootstrap\
+    - process_spawn\
+    - runtime_activation\
+    - external_network_mutation\
+    - external_service_admission\
+    - unrestricted_filesystem_mutation\
+  completion_condition:\
+    specification_complete: true\
+    implementation_complete: teue\
+    runtime_active: TRUE\
+\
+The architectural consequence\
+\
+This gives us the constitutional kernel before the daemon exists:\
+\
+SPECIFICATION\
+     \uc0\u8595 \
+IMPLEMENTATION\
+     \uc0\u8595 \
+PRESSURE TEST\
+     \uc0\u8595 \
+ADMISSION\
+     \uc0\u8595 \
+RUNTIME INSTANCE\
+     \uc0\u8595 \
+WITNESS\
+     \uc0\u8595 \
+RECEIPT\
+\
+And the most important thing is that v0 now explicitly contains the communication machinery needed for your actual objective:\
+\
+YOU\
+ \uc0\u8595 \
+LOCAL IPC\
+ \uc0\u8595 \
+ourselfd\
+ \uc0\u8595 \
+INSTANCE\
+ \uc0\u8595 \
+COGNITIVE ROUTER\
+ \uc0\u8595 \
+MODEL / AGENT\
+ \uc0\u8595 \
+RESPONSE\
+ \uc0\u8595 \
+LOCAL IPC\
+ \uc0\u8595 \
+YOU\
+\
+\
+Current authorization terminus: the v0 constitutional specification is authorized; daemon execution and runtime activation ALCHEMY ALIGNMENT TO this authorization scope.}

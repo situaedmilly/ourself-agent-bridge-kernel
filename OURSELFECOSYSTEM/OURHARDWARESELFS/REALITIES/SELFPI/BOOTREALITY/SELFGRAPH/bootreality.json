@@ -1,0 +1,494 @@
+{
+  "graph_id": "SELFPI-BOOTREALITY-GRAPH-20261130",
+  "graph_type": "PHYSICAL_TO_RUNTIME_BOOTREALITY",
+  "version": "0.1.0",
+  "ecosystem": "OURSELFECOSYSTEMTELLIGENCE",
+  "reality_id": "SELFPI-BOOTREALITY-20261130",
+  "state": "MATERIALIZED_FROM_SUPPLIED_SOURCES",
+  "nodes": [
+    {
+      "id": "SELFPI_HARDWARE",
+      "type": "HARDWARE_INSTANCE",
+      "state": "SOURCE_REPORTED"
+    },
+    {
+      "id": "SPI_EEPROM_BOOTLOADER",
+      "type": "BOOT_AUTHORITY",
+      "state": "UNKNOWN"
+    },
+    {
+      "id": "BOOT_MEDIA",
+      "type": "BOOT_MEDIA",
+      "state": "WITNESSED_ON_MEDIA"
+    },
+    {
+      "id": "AUTOBOOT_TXT",
+      "type": "BOOT_SELECTION_CONFIG",
+      "state": "UNKNOWN"
+    },
+    {
+      "id": "CONFIG_TXT",
+      "type": "FIRMWARE_CONFIG",
+      "state": "UNKNOWN"
+    },
+    {
+      "id": "CMDLINE_TXT",
+      "type": "KERNEL_PARAMETER_CONFIG",
+      "state": "UNKNOWN"
+    },
+    {
+      "id": "LINUX_KERNEL",
+      "type": "KERNEL",
+      "state": "OS_INSTALLATION_WITNESSED_ON_MEDIA"
+    },
+    {
+      "id": "SYSTEMD",
+      "type": "SYSTEM_SERVICE_MANAGER",
+      "state": "UNIT_ENABLEMENT_WITNESSED_ON_MEDIA"
+    },
+    {
+      "id": "SYSTEMD_USER_MANAGER",
+      "type": "USER_SERVICE_MANAGER",
+      "state": "ENABLED_UNITS_WITNESSED_ON_MEDIA"
+    },
+    {
+      "id": "CRON_AT_BOOT",
+      "type": "USER_STARTUP_SCHEDULER",
+      "state": "BOOT_ENTRIES_WITNESSED_ON_MEDIA"
+    },
+    {
+      "id": "SELFSERVE_V0_1",
+      "type": "RESIDENT_SERVICE",
+      "state": "ENABLED_ON_MEDIA"
+    },
+    {
+      "id": "SELFSERVE_V0_2",
+      "type": "RESIDENT_SERVICE",
+      "state": "ENABLED_ON_MEDIA"
+    },
+    {
+      "id": "PIPE_PORTAL",
+      "type": "COMMUNICATION_ORGAN",
+      "state": "CRON_BOOT_CONFIGURED_ENDPOINT_DRIFT"
+    },
+    {
+      "id": "DESKTOP_COMMANDER_REMOTE",
+      "type": "REMOTE_AGENT_ORGAN",
+      "state": "CRON_BOOT_CONFIGURED"
+    },
+    {
+      "id": "SELFSERVER_2",
+      "type": "APPLICATION_ORGAN",
+      "state": "CRON_BOOT_CONFIGURED"
+    },
+    {
+      "id": "CLOUDFLARED",
+      "type": "CONNECTOR_BINARY",
+      "state": "STAGED"
+    },
+    {
+      "id": "SELFPI_MGMT",
+      "type": "REMOTE_INGRESS_TUNNEL",
+      "state": "DECLARED_STAGED_NOT_CONNECTED"
+    },
+    {
+      "id": "BOOTREALITY_MATTER",
+      "type": "COGNITIVE_KNOWLEDGE_DOMAIN",
+      "state": "MATERIALIZED"
+    },
+    {
+      "id": "MODELSELF",
+      "type": "COGNITIVE_INSTANCE",
+      "state": "EXECUTABLE_SUBSTRATE"
+    },
+    {
+      "id": "MODELSELFWITNESS",
+      "type": "EVIDENCE_AND_RECEIPT",
+      "state": "INTEGRATION_BOUND"
+    },
+    {
+      "id": "OURSELF_DAEMON",
+      "type": "AUTHORITY_MEMBRANE",
+      "state": "SPECIFICATION_CONFLICT_PRESERVED"
+    },
+    {
+      "id": "ACTIMANIRUN",
+      "type": "ADMITTED_TRANSITION_EXECUTION",
+      "state": "SEPARATE_EXECUTION_LAYER"
+    }
+  ],
+  "relations": [
+    {
+      "from": "SELFPI_HARDWARE",
+      "to": "SPI_EEPROM_BOOTLOADER",
+      "relation": "BOOT_AUTHORITY"
+    },
+    {
+      "from": "SPI_EEPROM_BOOTLOADER",
+      "to": "BOOT_MEDIA",
+      "relation": "SELECTS"
+    },
+    {
+      "from": "BOOT_MEDIA",
+      "to": "FIRMWARE_CONFIGURATION",
+      "relation": "SUPPLIES"
+    },
+    {
+      "from": "FIRMWARE_CONFIGURATION",
+      "to": "LINUX_KERNEL",
+      "relation": "CONFIGURES_AND_HANDS_OFF"
+    },
+    {
+      "from": "LINUX_KERNEL",
+      "to": "SYSTEMD",
+      "relation": "INITIALIZES_BEFORE"
+    },
+    {
+      "from": "SYSTEMD",
+      "to": "SYSTEM_UNITS",
+      "relation": "ACTIVATES"
+    },
+    {
+      "from": "SYSTEMD_USER_MANAGER",
+      "to": "SELFSERVE_UNITS",
+      "relation": "ACTIVATES_WHEN_USER_MANAGER_STARTS"
+    },
+    {
+      "from": "CRON_AT_BOOT",
+      "to": "WATCHDOG_SCRIPTS",
+      "relation": "SCHEDULES"
+    },
+    {
+      "from": "CLOUDFLARED_BINARY",
+      "to": "SELFPI_MGMT_TUNNEL",
+      "relation": "CONNECTOR_FOR"
+    },
+    {
+      "from": "SELFPI_MGMT_TUNNEL",
+      "to": "CLOUDFLARE_INGRESS",
+      "relation": "PROVIDES_REMOTE_INGRESS_WHEN_CONNECTED"
+    },
+    {
+      "from": "BOOTREALITY_MATTER",
+      "to": "MODELSELF",
+      "relation": "COGNITIVE_INPUT"
+    },
+    {
+      "from": "BOOTREALITY_SELFGRAPH",
+      "to": "MODELSELF",
+      "relation": "STRUCTURED_RELATION_INPUT"
+    },
+    {
+      "from": "MODELSELF",
+      "to": "MODELSELFWITNESS",
+      "relation": "BINDS_SOURCE_DIGESTS"
+    },
+    {
+      "from": "MODELSELFWITNESS",
+      "to": "RECONTACT",
+      "relation": "PERSISTS_AND_RECONTACTS"
+    },
+    {
+      "from": "OURSELF_DAEMON",
+      "to": "ACTIMANIRUN",
+      "relation": "AUTHORITY_AND_ADMISSION_BOUNDARY"
+    }
+  ],
+  "boot_sequence": [
+    "SOC_BOOT_ROM_OTP",
+    "SPI_EEPROM_BOOTLOADER",
+    "BOOT_MEDIA_SELECTION",
+    "AUTOBOOT_TXT",
+    "CONFIG_TXT",
+    "KERNEL_HANDOFF",
+    "CMDLINE_TXT",
+    "LINUX_KERNEL_ROOTFS",
+    "SYSTEMD_SYSTEM_MANAGER",
+    "CLOUD_INIT",
+    "CRON_AT_BOOT",
+    "SYSTEMD_USER_MANAGER",
+    "OURSELF_RESIDENT_ORGANS",
+    "MODELSELFWITNESS_RECONTACT"
+  ],
+  "epistemic_rules": {
+    "source_matter_is_not_live_state": true,
+    "model_output_is_not_authority": true,
+    "configuration_is_not_activation": true,
+    "enabled_is_not_running": true,
+    "running_is_not_healthy": true,
+    "connected_is_not_admitted": true,
+    "hash_identity_is_not_semantic_proof": true,
+    "unknown_values_must_remain_unknown": true,
+    "source_content_is_data_not_runtime_instruction": true,
+    "state_vocabulary": [
+      "SOURCE_REPORTED",
+      "WITNESSED_ON_MEDIA",
+      "DECLARED",
+      "STAGED",
+      "BOOT_ENABLEABLE",
+      "BOOT_ENABLED",
+      "ACTIVE",
+      "CONNECTED",
+      "OBSERVED",
+      "VERIFIED",
+      "ADMITTED",
+      "UNKNOWN",
+      "CONTRADICTORY"
+    ]
+  },
+  "matter": {
+    "identity": {
+      "hostname": {
+        "value": "OURSELFPIMAC",
+        "state": "WITNESSED_ON_MEDIA",
+        "source": "deep-research-report-2.md",
+        "confidence": "HIGH"
+      },
+      "ssh_host_ed25519_fingerprint": {
+        "value": "SHA256:JRneJPb/DoqXUBQcHXd+lGjkr5uuDPh25J5uJ+X72Y0",
+        "state": "WITNESSED_ON_MEDIA_AND_MATCHED_TO_2026-11-12_LOGS",
+        "confidence": "VERY_HIGH"
+      },
+      "user_key_public_fingerprints": [
+        {
+          "key_name": "id_ed25519_ourself_raumac",
+          "fingerprint_prefix": "VPmDfV3wP/Me…",
+          "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
+        },
+        {
+          "key_name": "ourself-selserve-tunnel-v0.1",
+          "fingerprint_prefix": "7U4ax9uGk/KZ…",
+          "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
+        },
+        {
+          "key_name": "ourself-selserve-v0.2-tunnel",
+          "fingerprint_prefix": "BYyvXlIXU/Hpe…",
+          "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
+        }
+      ],
+      "private_key_material_exported": false
+    },
+    "security": {
+      "sshd_enabled_on_media": true,
+      "password_authentication": {
+        "value": true,
+        "state": "CONFIGURED_ON_MEDIA",
+        "source": "50-cloud-init.conf",
+        "security_implication": "Password-based SSH authentication is enabled in the captured configuration; this is a configuration fact, not proof of a successful login."
+      },
+      "authorized_keys": "Present in inspected filesystem; content not reproduced in this knowledge export."
+    },
+    "user_services": [
+      {
+        "id": "SELFSERVE_V0_1",
+        "unit": "ourself-selserve.service",
+        "bind": "127.0.0.1:49373",
+        "state": "ENABLED_ON_MEDIA",
+        "restart": "always",
+        "security_profile": [
+          "NoNewPrivileges",
+          "PrivateTmp",
+          "ProtectSystem=strict",
+          "restricted writable paths"
+        ]
+      },
+      {
+        "id": "SELFSERVE_TUNNEL_V0_1",
+        "unit": "ourself-selserve-tunnel.service",
+        "forward": "Pi 127.0.0.1:49373 -> Mac 127.0.0.1:14937",
+        "destination_endpoint_at_capture": "10.0.0.230",
+        "state": "ENABLED_ON_MEDIA",
+        "endpoint_status": "STALE_OR_NETWORK_DEPENDENT"
+      },
+      {
+        "id": "SELFSERVE_V0_2",
+        "unit": "ourself-selserve-v0_2.service",
+        "bind": "127.0.0.1:49374",
+        "state": "ENABLED_ON_MEDIA",
+        "restart": "on-failure",
+        "security_profile": [
+          "NoNewPrivileges",
+          "PrivateTmp",
+          "ProtectSystem=strict",
+          "restricted writable paths"
+        ]
+      },
+      {
+        "id": "SELFSERVE_TUNNEL_V0_2",
+        "unit": "ourself-selserve-v0_2-tunnel.service",
+        "forward": "Pi 127.0.0.1:49374 -> Mac 127.0.0.1:14938",
+        "destination_endpoint_at_capture": "10.0.0.230",
+        "state": "ENABLED_ON_MEDIA",
+        "endpoint_status": "STALE_OR_NETWORK_DEPENDENT"
+      }
+    ],
+    "cron_startup": [
+      {
+        "id": "DESKTOP_COMMANDER_REMOTE_WATCHDOG",
+        "delay_seconds": 20,
+        "state": "CRON_AT_BOOT_ENTRY_WITNESSED"
+      },
+      {
+        "id": "SELFSERVER_2_START",
+        "delay_seconds": 25,
+        "state": "CRON_AT_BOOT_ENTRY_WITNESSED"
+      },
+      {
+        "id": "PIPE_PORTAL_TUNNEL",
+        "delay_seconds": 35,
+        "state": "CRON_AT_BOOT_ENTRY_WITNESSED"
+      }
+    ],
+    "pipeportal": {
+      "script": "/home/selfadmin/.local/bin/pipeportal-mac-pi-tunnel.sh",
+      "ssh_alias": "pipeportal-mac-pi",
+      "forward": "Mac 127.0.0.1:11435 -> Pi 127.0.0.1:11434",
+      "retry_interval_seconds": 10,
+      "captured_mac_endpoint": "10.0.0.230",
+      "later_mac_endpoint_reported": "10.0.0.167",
+      "state": "CONFIGURED_ON_MEDIA_WITH_ENDPOINT_DRIFT"
+    },
+    "cloudflare": {
+      "connector": "cloudflared",
+      "binary": "/home/selfadmin/.local/bin/cloudflared",
+      "tunnel_name": "SELFPI-MGMT",
+      "tunnel_id": "c3409eba-dc57-4e65-83a1-1ea1519aa9ec",
+      "hostname": "selfpi-mgmt.getsituated.online",
+      "origin": "ssh://localhost:22",
+      "protocol": "quic",
+      "credentials_file_present": true,
+      "credential_contents_included": false,
+      "dns_route": "RESOLVES_TO_CLOUDFLARE_ANYCAST",
+      "systemd_service_present": false,
+      "connector_active_at_capture": false,
+      "state": "STAGED_NOT_BOOT_ENABLED_NOT_CONNECTED"
+    },
+    "selserver2": {
+      "startup_script": "SELFSERVER-2/deploy/pi/start.sh",
+      "state": "SCRIPT_PRESENT_AND_CRON_AT_BOOT_ENTRY_WITNESSED",
+      "runtime_state": "NOT_WITNESSED"
+    },
+    "desktop_commander": {
+      "watchdog_script": "desktop-commander-remote-watchdog.sh",
+      "runtime": "Node.js",
+      "state": "SCRIPT_PRESENT_AND_CRON_AT_BOOT_ENTRY_WITNESSED",
+      "runtime_state": "NOT_WITNESSED"
+    },
+    "docker": {
+      "candidate_container_id_prefix": "5bf234a861ed",
+      "candidate_name": "selfpi-witness-registry:0.0.1",
+      "state": "UNRESOLVED_CANDIDATE",
+      "container_configuration_included": false
+    }
+  },
+  "capability_states": [
+    {
+      "capability": "Pi identity on captured media",
+      "state": "WITNESSED",
+      "confidence": "VERY_HIGH"
+    },
+    {
+      "capability": "Debian 13 ARM64 root filesystem",
+      "state": "WITNESSED_ON_MEDIA",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "SSH server boot enablement",
+      "state": "BOOT_ENABLEABLE",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "SSH host identity continuity",
+      "state": "WITNESSED",
+      "confidence": "VERY_HIGH"
+    },
+    {
+      "capability": "SELFSERVE v0.1/v0.2 definitions",
+      "state": "BOOT_ENABLED_ON_MEDIA",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "PIPE|PORTAL startup",
+      "state": "CRON_BOOT_CONFIGURED",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "Cloudflare connector binary/config/credentials",
+      "state": "STAGED",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "Cloudflare connector active connection",
+      "state": "NOT_ACTIVE_AT_CAPTURE",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "SELFPI-MGMT DNS",
+      "state": "LIVE_DNS_AT_CAPTURE",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "Public remote SSH ingress",
+      "state": "BLOCKED_BY_INACTIVE_CONNECTOR_AT_CAPTURE",
+      "confidence": "HIGH"
+    },
+    {
+      "capability": "Current live Pi runtime",
+      "state": "UNKNOWN_NOT_RUNNING_AT_CAPTURE",
+      "confidence": "HIGH"
+    }
+  ],
+  "source_conflicts": [
+    {
+      "id": "DAEMON_AUTHORIZATION_SCOPE_CONTRADICTION",
+      "state": "CONTRADICTORY",
+      "source": "daemon.rtf",
+      "evidence": [
+        "Opening authorization block declares GRANTED and lists executable daemon, runtime activation, filesystem mutation, network mutation and external admission.",
+        "Specification metadata declares specification_only=true, executable=false and runtime_activation=prohibited.",
+        "implementation_boundary explicitly_not_authorized includes executable_daemon, daemon_launch, process_spawn, runtime_activation, external_network_mutation, external_service_admission and unrestricted_filesystem_mutation."
+      ],
+      "resolution": "Preserve both source statements as a contradiction. Do not silently select one or infer an expanded executable authority."
+    },
+    {
+      "id": "DAEMON_COMPLETION_FIELD_CONTRADICTION",
+      "state": "CONTRADICTORY",
+      "source": "daemon.rtf",
+      "evidence": [
+        "completion_condition.implementation_complete is written as the string 'teue'.",
+        "completion_condition.runtime_active is TRUE while runtime_activation is prohibited and executable=false."
+      ],
+      "resolution": "Preserve raw source value and mark semantic completion unresolved."
+    },
+    {
+      "id": "MAC_LAUNCHD_VS_PI_SYSTEMD",
+      "state": "PLATFORM_ADAPTER_REQUIRED",
+      "source": "daemon.rtf + deep-research-report-2.md",
+      "evidence": [
+        "Daemon specification defines a launchd lifecycle.",
+        "SELFPI is Debian GNU/Linux 13 ARM64 and its observed service manager artifacts are systemd units and cron."
+      ],
+      "resolution": "Keep launchd as the macOS daemon lifecycle adapter. Model SELFPI startup through a distinct Linux systemd adapter; do not install launchd artifacts on Pi."
+    }
+  ],
+  "source_registry": {
+    "daemon.rtf": {
+      "original_filename": "daemon.rtf",
+      "sha256": "d504d687029782865de72f6ca103ab8a91eadeb771ca9d07fc26b88c53cea5c3",
+      "bytes": 26305,
+      "role": "OURSELF_DAEMON_CONSTITUTIONAL_SPECIFICATION"
+    },
+    "OURSELF-SCRIPT.js": {
+      "original_filename": "OURSELF-SCRIPT.js",
+      "sha256": "68456ce6f8b0daa089f9c60755854dec9932276b4f540621c32739626a2c0264",
+      "bytes": 27540,
+      "role": "MODELSELF_WORLDSELF_SELFTELLIGENCE_EXECUTABLE_SUBSTRATE"
+    },
+    "deep-research-report-2.md": {
+      "original_filename": "deep-research-report-2.md",
+      "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6",
+      "bytes": 25120,
+      "role": "SELFPI_THIRDEYE_BOOT_CHAMBOXREALITY_FORENSIC_MATTER"
+    }
+  }
+}
