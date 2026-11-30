@@ -1,0 +1,59 @@
+{
+  "schema": "ourself.selfpi-bootreality.repository-integration.v0.1",
+  "package_id": "OURSELFECOSYSTEMTELLIGENCE-SELFPI-BOOTREALITY-v0.1.0",
+  "reality_id": "SELFPI-BOOTREALITY-20261130",
+  "repository_path": "OURSELFECOSYSTEM/OURHARDWARESELFS/REALITIES/SELFPI/BOOTREALITY",
+  "registry_entry_id": "REALITY-SELFPI-BOOTREALITY",
+  "registry_status": "REPOSITORY_MATERIALIZED_DEVICE_INSTALL_PENDING",
+  "device_installation_status": "NOT_INSTALLED_DEVICE_UNREACHABLE",
+  "files": {
+    "install_selfpi_bootreality.py": {
+      "bytes": 5134,
+      "sha256": "824354d15205872399f83899baf4582c0e2a6c070071e669b5f47a655a05f9b3"
+    },
+    "INTEGRATION-STATUS.md": {
+      "bytes": 1988,
+      "sha256": "b367b269f6eb6638c9bb898f6de634250540a750b789ae7aec42230ba8f5f5eb"
+    },
+    "PACKAGE-ARCHIVE.tar.xz": {
+      "bytes": 30636,
+      "sha256": "51f9b5e704797ebfba3103bbc9e74a68b37acb1f5ffe944e99a3af014d242b5b"
+    },
+    "manifest.json": {
+      "bytes": 3024,
+      "sha256": "fb8ac4c11a300af90a3e7fb76bcc324c4fb702b22c46910383014eaffaecb6ff"
+    },
+    "README.md": {
+      "bytes": 2544,
+      "sha256": "4ae143cabb564e78df03ce3c18e5b3bd46baa35278279a2d6e001fcb59c09158"
+    },
+    "SELFPI-BOOTREALITY.md": {
+      "bytes": 11492,
+      "sha256": "59b0533918b22987e23707099f4cf5fce40e29504bdd04e2afbafd946551e3c4"
+    },
+    "OURSELF-SCRIPT.js": {
+      "bytes": 31308,
+      "sha256": "5180183b288170c4a0dad0ee025791ffdd101434741490fd02cf8e931af8c10f"
+    },
+    "SELFGRAPH/bootreality.json": {
+      "bytes": 14863,
+      "sha256": "b32c5d6aeac043c6478e65a02fc9b3299c8d88ce7e6dbdf6a29341a03910a134"
+    },
+    "AUTHORITY-RECONCILIATION.md": {
+      "bytes": 3513,
+      "sha256": "3e380d140d995aa706296b9c3561468e847976a035d9f47a2d335fcc8d608001"
+    },
+    "source/daemon.rtf": {
+      "bytes": 26305,
+      "sha256": "d504d687029782865de72f6ca103ab8a91eadeb771ca9d07fc26b88c53cea5c3"
+    },
+    "source/OURSELF-SCRIPT.original.js": {
+      "bytes": 27540,
+      "sha256": "68456ce6f8b0daa089f9c60755854dec9932276b4f540621c32739626a2c0264"
+    },
+    "source/deep-research-report-2.md": {
+      "bytes": 25120,
+      "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6"
+    }
+  }
+}
