@@ -1,13 +1,67 @@
 {
   "schema": "ourself.hardware.ecosystem-realities.v0.1",
   "realities": [
-    {"reality_id":"REALITY-OURSELFMAC","name":"OURSELFMAC","reality_type":"HARDWARE_ECOSYSTEM_IDENTITY","substrate_id":"HW-OURSELFMAC-001","status":"DISCOVERED_NOT_BOUND"},
-    {"reality_id":"REALITY-SELFPI","name":"SELFPI","reality_type":"COMPUTATIONAL_ECOSYSTEM_IDENTITY","substrate_id":"HW-OURSELFPIMAC-001","status":"CANDIDATE_UNBOUND"},
-    {"reality_id":"REALITY-REALISELF","name":"REALISELF","reality_type":"REALIZATION_AND_IDENTITY_BINDING_REALITY","substrate_id":null,"status":"DECLARED"},
-    {"reality_id":"REALITY-AGENTBRIDGE","name":"AGENTBRIDGE","reality_type":"COMMUNICATION_AND_EXECUTION_BRIDGE","substrate_id":null,"status":"DECLARED"},
-    {"reality_id":"REALITY-OURSELF-AGENT","name":"OURSELF Agent / Hermes","reality_type":"COGNITION_AND_ORCHESTRATION","substrate_id":null,"status":"DECLARED_NOT_AUTHORITY"},
-    {"reality_id":"REALITY-LLAMA-CPP","name":"llama.cpp","reality_type":"LOCAL_INFERENCE_RUNTIME","substrate_id":"HW-OURSELFMAC-001","status":"PRIOR_OBSERVATION_REQUIRES_FRESH_VERIFICATION"},
-    {"reality_id":"REALITY-OLLAMA","name":"Ollama","reality_type":"LOCAL_MODEL_SERVING_RUNTIME","substrate_id":"HW-OURSELFPIMAC-001","status":"PRIOR_OBSERVATION_REQUIRES_FRESH_VERIFICATION"},
-    {"reality_id":"REALITY-SELFPI-BOOTREALITY","name":"SELFPI BOOTREALITY","reality_type":"PHYSICAL_TO_RUNTIME_BOOTREALITY","substrate_id":null,"candidate_substrate_id":"HW-OURSELFPIMAC-001","status":"REPOSITORY_MATERIALIZED_DEVICE_INSTALL_PENDING","artifact_ref":"../REALITIES/SELFPI/BOOTREALITY/SELFPI-BOOTREALITY.md","manifest_ref":"../REALITIES/SELFPI/BOOTREALITY/manifest.json"}
+    {
+      "reality_id": "REALITY-OURSELFMAC",
+      "name": "OURSELFMAC",
+      "reality_type": "HARDWARE_ECOSYSTEM_IDENTITY",
+      "substrate_id": "HW-OURSELFMAC-001",
+      "status": "DISCOVERED_NOT_BOUND"
+    },
+    {
+      "reality_id": "REALITY-SELFPI",
+      "name": "SELFPI",
+      "reality_type": "COMPUTATIONAL_ECOSYSTEM_IDENTITY",
+      "substrate_id": "HW-OURSELFPIMAC-001",
+      "status": "CANDIDATE_UNBOUND"
+    },
+    {
+      "reality_id": "REALITY-REALISELF",
+      "name": "REALISELF",
+      "reality_type": "REALIZATION_AND_IDENTITY_BINDING_REALITY",
+      "substrate_id": null,
+      "status": "DECLARED"
+    },
+    {
+      "reality_id": "REALITY-AGENTBRIDGE",
+      "name": "AGENTBRIDGE",
+      "reality_type": "COMMUNICATION_AND_EXECUTION_BRIDGE",
+      "substrate_id": null,
+      "status": "DECLARED"
+    },
+    {
+      "reality_id": "REALITY-OURSELF-AGENT",
+      "name": "OURSELF Agent / Hermes",
+      "reality_type": "COGNITION_AND_ORCHESTRATION",
+      "substrate_id": null,
+      "status": "DECLARED_NOT_AUTHORITY"
+    },
+    {
+      "reality_id": "REALITY-LLAMA-CPP",
+      "name": "llama.cpp",
+      "reality_type": "LOCAL_INFERENCE_RUNTIME",
+      "substrate_id": "HW-OURSELFMAC-001",
+      "status": "PRIOR_OBSERVATION_REQUIRES_FRESH_VERIFICATION"
+    },
+    {
+      "reality_id": "REALITY-OLLAMA",
+      "name": "Ollama",
+      "reality_type": "LOCAL_MODEL_SERVING_RUNTIME",
+      "substrate_id": "HW-OURSELFPIMAC-001",
+      "status": "PRIOR_OBSERVATION_REQUIRES_FRESH_VERIFICATION"
+    },
+    {
+      "reality_id": "REALITY-SELFPI-BOOTREALITY",
+      "name": "SELFPI BOOTREALITY",
+      "reality_type": "PHYSICAL_TO_RUNTIME_BOOTREALITY",
+      "substrate_id": null,
+      "candidate_substrate_id": "HW-OURSELFPIMAC-001",
+      "status": "REPOSITORY_MATERIALIZED_BOOT_PARTITION_CAPTURED_ROOTFS_PENDING_PRIVILEGED_READ",
+      "artifact_ref": "../REALITIES/SELFPI/BOOTREALITY/SELFPI-BOOTREALITY.md",
+      "manifest_ref": "../REALITIES/SELFPI/BOOTREALITY/manifest.json",
+      "media_capture_ref": "../REALITIES/SELFPI/BOOTREALITY/source/MICROSD-BOOT-20261130/MICROSD-BOOT-MANIFEST.json",
+      "media_archive_sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd",
+      "rootfs_capture_status": "PENDING_PRIVILEGED_READ_PERMISSION_DENIED"
+    }
   ]
 }

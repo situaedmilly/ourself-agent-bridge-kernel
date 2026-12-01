@@ -4,7 +4,7 @@
 **Reality ID:** `SELFPI-BOOTREALITY-20261130`  
 **Instance:** `SELFPI-RPI5`  
 **Domain:** `PHYSICAL_TO_RUNTIME_BOOTREALITY`  
-**Status:** `MATERIALIZED_FROM_SUPPLIED_SOURCES`  
+**Status:** `REPOSITORY_MATERIALIZED_BOOT_PARTITION_CAPTURED_ROOTFS_PENDING_PRIVILEGED_READ`
 **Live-device claim:** None
 
 ---
@@ -48,9 +48,9 @@ The captured SELFPI media was inspected while attached to OURSELFMAC. The report
 | 02 | SPI EEPROM bootloader | `rpi-eeprom-config`, `BOOT_ORDER` | EEPROM version/configuration unknown |
 | 03 | Boot-media selection | SD / USB / NVMe / network selection | Captured SD partition layout witnessed |
 | 04 | Optional boot selection | `autoboot.txt`, TRYBOOT | Presence/content unknown |
-| 05 | Firmware configuration | `/boot/firmware/config.txt` | Content not captured |
+| 05 | Firmware configuration | `/boot/firmware/config.txt` | Directly read from reinserted FAT32 boot partition on 2026-11-30 |
 | 06 | Kernel handoff | Kernel image / initramfs | Selection not captured |
-| 07 | Kernel parameters | `/boot/firmware/cmdline.txt` | Content not captured |
+| 07 | Kernel parameters | `/boot/firmware/cmdline.txt` | Directly read from reinserted FAT32 boot partition on 2026-11-30 |
 | 08 | Linux initialization | Debian 13 ARM64 root filesystem | Installation witnessed on media |
 | 09 | System startup | systemd system manager | Enabled unit links witnessed on media |
 | 10 | Instance provisioning | cloud-init | Partially referenced; full state not established |
@@ -69,15 +69,28 @@ The report records:
 
 - Raspberry Pi 5 class, Debian GNU/Linux 13 (trixie), ARM64.
 - SD media presented to OURSELFMAC as `/dev/disk12` during the capture session.
-- 537 MB FAT32 boot volume labeled `SELFPI`.
-- 124.5 GB ext4 root filesystem.
+- 125,069,950,976-byte removable USB device, partitioned as MBR/FDisk.
+- 536,870,912-byte FAT32 boot partition labeled `SELFPI`, UUID `5C2AF973-81AA-3327-B348-9727D391AFA9`, offset 8,388,608 bytes.
+- 124,524,691,456-byte Linux root partition, offset 545,259,520 bytes; prior report identifies its filesystem as ext4.
 - `/etc/hostname` on the captured root filesystem: `OURSELFPIMAC`.
 - The Pi was powered off during the reported examination.
 - The examination was file-level; no whole-device image or whole-device SHA-256 was produced.
 
 The `/dev/disk12` name is a session-local macOS device node, not a permanent hardware identity.
 
-### 4.2 Identity continuity
+
+
+### 4.2 Direct boot-partition capture from the reinserted microSD
+
+On 2026-11-30, OURSELFMAC directly observed the physical card at `/dev/disk12`; the FAT32 boot volume was mounted at `/Volumes/SELFPI`. The captured file tree contains 430 regular files totaling 69,035,150 bytes and 431 total file/directory entries. Every regular file is SHA-256 bound in `source/MICROSD-BOOT-20261130/MICROSD-BOOT-MANIFEST.json`. The complete stable SELFPI boot-payload tree (excluding macOS-managed `.fseventsd` and `.Spotlight-V100` metadata) is preserved in `source/MICROSD-BOOT-20261130/MICROSD-BOOT-FILELEVEL.tar.gz.age`, encrypted to the Mac's existing ED25519 key.
+
+Directly observed `config.txt` settings include `camera_auto_detect=1`, `display_auto_detect=1`, `auto_initramfs=1`, `dtoverlay=vc4-kms-v3d`, `max_framebuffers=2`, `disable_fw_kms_setup=1`, `arm_64bit=1`, `arm_boost=1`, `[pi5] dtoverlay=nospi10`, and `usb_max_current_enable=1`. Directly observed `cmdline.txt` selects `root=PARTUUID=7996f8a9-02`, `rootfstype=ext4`, `fsck.repair=yes`, `rootwait`, the rpi-imager cloud-init datasource, US regulatory domain, and memory cgroup enablement. The exact source bytes remain in the encrypted archive.
+
+The boot volume also contains `user-data` and `network-config`, which include sensitive provisioning material. Their exact bytes are preserved only inside the encrypted archive and are not reproduced in plaintext in this public repository.
+
+The second partition `/dev/disk12s2` is 124,524,691,456 bytes. This acquisition seat could enumerate it but could not read it: its raw device node is `root:operator` mode `0640`, and the connected Desktop Commander command policy blocks `sudo`. Therefore this capture does not include rootfs file bytes, filesystem metadata, unallocated space, or a whole-device image/hash. The prior rootfs findings in the supplied report remain report-derived source matter, not a new byte-preserved rootfs capture.
+
+### 4.3 Identity continuity
 
 The captured SSH host ED25519 fingerprint is:
 
@@ -87,7 +100,7 @@ The report records a match with the November 12 transport logs. This establishes
 
 Three user-key public fingerprints were recorded in abbreviated form. Private-key material was not exported into this package.
 
-### 4.3 SSH configuration
+### 4.4 SSH configuration
 
 - `ssh.service` is enabled on the captured system.
 - `PasswordAuthentication yes` is present through `50-cloud-init.conf`.
@@ -98,7 +111,7 @@ Three user-key public fingerprints were recorded in abbreviated form. Private-ke
 
 These are captured configuration facts and report-derived inferences. They do not prove a successful login or active tunnel.
 
-### 4.4 SELFSERVE user services
+### 4.5 SELFSERVE user services
 
 Four user-level units were found enabled under the `selfadmin` user manager:
 
@@ -111,7 +124,7 @@ Four user-level units were found enabled under the `selfadmin` user manager:
 
 The service definitions include loopback binding, restart behavior and systemd hardening directives. The user manager's lingering state was not established in the supplied report.
 
-### 4.5 Cron-started organs
+### 4.6 Cron-started organs
 
 The captured `selfadmin` crontab includes boot-time entries:
 
@@ -123,7 +136,7 @@ The captured `selfadmin` crontab includes boot-time entries:
 
 The entries establish configured boot intent. They do not establish successful process launch.
 
-### 4.6 Cloudflare SELFPI-MGMT
+### 4.7 Cloudflare SELFPI-MGMT
 
 Captured Matter:
 
@@ -140,7 +153,7 @@ Captured Matter:
 
 **Captured standing:** `STAGED_NOT_BOOT_ENABLED_NOT_CONNECTED`.
 
-### 4.7 Unresolved container candidate
+### 4.8 Unresolved container candidate
 
 The report identifies a Docker container candidate with ID prefix `5bf234a861ed` and name `selfpi-witness-registry:0.0.1`. Its configuration was not included in the source report. It remains an unresolved candidate, not an assumed cloudflared or witness runtime.
 
@@ -235,11 +248,11 @@ The generated `OURSELF-SCRIPT.js` is the integration copy. The original script i
 
 ## 9. Materialization boundary
 
-This package materializes the knowledge domain and integrates its loader into a copy of the MODELSELF executable.
+This package is materialized in the canonical OURSELF hardware repository and integrates its loader into a copy of the MODELSELF executable. A file-level encrypted capture of the reinserted microSD boot partition is now included as source custody matter.
 
 It does **not** claim:
 
-- That these files have been installed into the user's Mac repository or Pi filesystem.
+- That the captured boot-partition files have been installed into the Pi filesystem.
 - That the Pi has been powered on or booted.
 - That the EEPROM or boot partition has been modified.
 - That a Cloudflare connector or any resident service has been started.

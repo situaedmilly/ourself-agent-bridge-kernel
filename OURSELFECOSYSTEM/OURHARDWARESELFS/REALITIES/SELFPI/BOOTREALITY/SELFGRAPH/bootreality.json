@@ -19,7 +19,7 @@
     {
       "id": "BOOT_MEDIA",
       "type": "BOOT_MEDIA",
-      "state": "WITNESSED_ON_MEDIA"
+      "state": "PARTITION_LAYOUT_AND_FAT32_TREE_WITNESSED"
     },
     {
       "id": "AUTOBOOT_TXT",
@@ -29,12 +29,12 @@
     {
       "id": "CONFIG_TXT",
       "type": "FIRMWARE_CONFIG",
-      "state": "UNKNOWN"
+      "state": "WITNESSED_ON_MEDIA_2026-11-30"
     },
     {
       "id": "CMDLINE_TXT",
       "type": "KERNEL_PARAMETER_CONFIG",
-      "state": "UNKNOWN"
+      "state": "WITNESSED_ON_MEDIA_2026-11-30"
     },
     {
       "id": "LINUX_KERNEL",
@@ -115,6 +115,23 @@
       "id": "ACTIMANIRUN",
       "type": "ADMITTED_TRANSITION_EXECUTION",
       "state": "SEPARATE_EXECUTION_LAYER"
+    },
+    {
+      "id": "MICROSD_BOOT_FILELEVEL_ARCHIVE",
+      "type": "SOURCE_MEDIA_ACQUISITION",
+      "state": "FILELEVEL_CAPTURED_ENCRYPTED",
+      "source_partition": "/dev/disk12s1",
+      "file_count": 430,
+      "regular_file_bytes": 69035150,
+      "archive_sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd"
+    },
+    {
+      "id": "SELFPI_ROOTFS_PARTITION",
+      "type": "LINUX_ROOT_FILESYSTEM_PARTITION",
+      "state": "PENDING_PRIVILEGED_READ_PERMISSION_DENIED",
+      "source_partition": "/dev/disk12s2",
+      "partition_bytes": 124524691456,
+      "whole_device_image": false
     }
   ],
   "relations": [
@@ -192,6 +209,16 @@
       "from": "OURSELF_DAEMON",
       "to": "ACTIMANIRUN",
       "relation": "AUTHORITY_AND_ADMISSION_BOUNDARY"
+    },
+    {
+      "from": "BOOT_MEDIA",
+      "to": "MICROSD_BOOT_FILELEVEL_ARCHIVE",
+      "relation": "CAPTURED_AS_ENCRYPTED_FILELEVEL_TREE"
+    },
+    {
+      "from": "BOOT_MEDIA",
+      "to": "SELFPI_ROOTFS_PARTITION",
+      "relation": "CONTAINS_PARTITION"
     }
   ],
   "boot_sequence": [
@@ -233,8 +260,12 @@
       "VERIFIED",
       "ADMITTED",
       "UNKNOWN",
-      "CONTRADICTORY"
-    ]
+      "CONTRADICTORY",
+      "FILELEVEL_CAPTURED_ENCRYPTED",
+      "PENDING_PRIVILEGED_READ_PERMISSION_DENIED"
+    ],
+    "file_level_archive_is_not_block_image": true,
+    "encrypted_sensitive_source_is_not_public_plaintext": true
   },
   "matter": {
     "identity": {
@@ -252,17 +283,17 @@
       "user_key_public_fingerprints": [
         {
           "key_name": "id_ed25519_ourself_raumac",
-          "fingerprint_prefix": "VPmDfV3wP/Me…",
+          "fingerprint_prefix": "VPmDfV3wP/Me\u2026",
           "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
         },
         {
           "key_name": "ourself-selserve-tunnel-v0.1",
-          "fingerprint_prefix": "7U4ax9uGk/KZ…",
+          "fingerprint_prefix": "7U4ax9uGk/KZ\u2026",
           "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
         },
         {
           "key_name": "ourself-selserve-v0.2-tunnel",
-          "fingerprint_prefix": "BYyvXlIXU/Hpe…",
+          "fingerprint_prefix": "BYyvXlIXU/Hpe\u2026",
           "state": "PUBLIC_KEY_FINGERPRINT_CAPTURED"
         }
       ],
@@ -379,6 +410,53 @@
       "candidate_name": "selfpi-witness-registry:0.0.1",
       "state": "UNRESOLVED_CANDIDATE",
       "container_configuration_included": false
+    },
+    "media_acquisition": {
+      "capture_id": "SELFPI-MICROSD-BOOT-20261130",
+      "source_device": "/dev/disk12 (session-local)",
+      "boot_partition": "/dev/disk12s1",
+      "boot_volume_uuid": "5C2AF973-81AA-3327-B348-9727D391AFA9",
+      "boot_file_count": 430,
+      "boot_file_bytes": 69035150,
+      "archive_path": "source/MICROSD-BOOT-20261130/MICROSD-BOOT-FILELEVEL.tar.gz.age",
+      "archive_sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd",
+      "archive_encrypted": true,
+      "rootfs_partition": "/dev/disk12s2",
+      "rootfs_partition_bytes": 124524691456,
+      "rootfs_file_acquisition": "PENDING_PRIVILEGED_READ_PERMISSION_DENIED",
+      "whole_device_image": false,
+      "whole_device_sha256": null
+    },
+    "boot_partition_observation": {
+      "config_txt": {
+        "state": "WITNESSED_ON_MEDIA_2026-11-30",
+        "settings": [
+          "camera_auto_detect=1",
+          "display_auto_detect=1",
+          "auto_initramfs=1",
+          "dtoverlay=vc4-kms-v3d",
+          "max_framebuffers=2",
+          "disable_fw_kms_setup=1",
+          "arm_64bit=1",
+          "arm_boost=1",
+          "[pi5] dtoverlay=nospi10",
+          "usb_max_current_enable=1"
+        ]
+      },
+      "cmdline_txt": {
+        "state": "WITNESSED_ON_MEDIA_2026-11-30",
+        "root_partuuid": "7996f8a9-02",
+        "rootfstype": "ext4",
+        "fsck_repair": "yes",
+        "rootwait": true,
+        "cgroup_memory_enabled": true,
+        "regulatory_domain": "US"
+      },
+      "sensitive_files": [
+        "user-data",
+        "network-config"
+      ],
+      "sensitive_file_contents_in_public_repo": false
     }
   },
   "capability_states": [
