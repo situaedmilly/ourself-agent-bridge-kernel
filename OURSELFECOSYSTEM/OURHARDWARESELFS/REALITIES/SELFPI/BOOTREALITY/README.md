@@ -56,3 +56,8 @@ The script now:
 This package creates and validates local knowledge artifacts. It does not claim that it has been installed into the user's Mac repository or Pi filesystem, that SELFPI has booted, or that any daemon, service, connector, tunnel or external actuator has been activated.
 
 The supplied source files remain preserved in `source/`; the original MODELSELF script is preserved as `source/OURSELF-SCRIPT.original.js`.
+
+
+## Physical microSD capture
+
+The reinserted SELFPI microSD boot partition is preserved as an encrypted file-level archive under `source/MICROSD-BOOT-20261130/`. The per-file SHA-256 manifest records 430 regular files. The 124.5 GB Linux root partition remains pending privileged read; this is not a whole-device image.

@@ -24,6 +24,16 @@
       "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6",
       "bytes": 25120,
       "role": "SELFPI_THIRDEYE_BOOT_CHAMBOXREALITY_FORENSIC_MATTER"
+    },
+    "SELFPI-MICROSD-BOOT-20261130": {
+      "original_source": "physical SELFPI microSD boot partition mounted at /Volumes/SELFPI",
+      "role": "BYTE_PRESERVED_FILELEVEL_BOOT_PARTITION_CAPTURE",
+      "file_count": 430,
+      "regular_file_bytes": 69035150,
+      "archive_sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd",
+      "archive_encrypted": true,
+      "sensitive_files_plaintext_in_repository": false,
+      "rootfs_partition_included": false
     }
   },
   "integration": {
@@ -48,19 +58,19 @@
       "role": "INTEGRATED_EXECUTABLE_COPY"
     },
     "README.md": {
-      "bytes": 2544,
-      "sha256": "4ae143cabb564e78df03ce3c18e5b3bd46baa35278279a2d6e001fcb59c09158",
-      "role": "PACKAGE_GUIDANCE"
+      "bytes": 2865,
+      "sha256": "4120764b8fc6e59fe68fd92cb185bc1a29529696fcdc18943570a864972fd1d9",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
     },
     "SELFGRAPH/bootreality.json": {
-      "bytes": 14863,
-      "sha256": "b32c5d6aeac043c6478e65a02fc9b3299c8d88ce7e6dbdf6a29341a03910a134",
-      "role": "SELFGRAPH"
+      "bytes": 17688,
+      "sha256": "43069dc478770eb937875a2e90b8ccd92ab37437bd67cecd58cbfbb330ed34da",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
     },
     "SELFPI-BOOTREALITY.md": {
-      "bytes": 11492,
-      "sha256": "59b0533918b22987e23707099f4cf5fce40e29504bdd04e2afbafd946551e3c4",
-      "role": "COGNITIVE_MATTER"
+      "bytes": 13949,
+      "sha256": "0a3c938e9d26f61c1e866bf2dc3f3e5e69d4067e73153d4177a6e23d7e3026be",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
     },
     "source/OURSELF-SCRIPT.original.js": {
       "bytes": 27540,
@@ -76,7 +86,52 @@
       "bytes": 25120,
       "sha256": "e76cfbb5f746b54303019af5e5716b5933d8fa5981a4191680b7fa02f00ed1e6",
       "role": "SOURCE_PRESERVED"
+    },
+    "source/MICROSD-BOOT-20261130/MICROSD-BOOT-FILELEVEL.tar.gz.age": {
+      "bytes": 57437593,
+      "sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd",
+      "role": "ENCRYPTED_BYTE_PRESERVED_MICROSD_BOOT_PARTITION_FILELEVEL_ARCHIVE"
+    },
+    "source/MICROSD-BOOT-20261130/MICROSD-BOOT-MANIFEST.json": {
+      "bytes": 146888,
+      "sha256": "60d83a243cd3fa09f57d17e604235e9172a9218f3648eb049679e11a7ab43219",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
+    },
+    "source/MICROSD-BOOT-20261130/README.md": {
+      "bytes": 2338,
+      "sha256": "aa6e40de8113eb2c24903a4c6dbf337f6f74cf2b57bee8b1ee233f06695ac915",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
+    },
+    "INTEGRATION-STATUS.md": {
+      "bytes": 3540,
+      "sha256": "f9d2dfbe1c718e507a1fca2cca5535e44030a2b186e89831c3d6cbb69b3e28d9",
+      "role": "MEDIA_CAPTURE_INTEGRATION_ARTIFACT"
     }
   },
-  "manifest_self_hash": "OMITTED_TO_AVOID_SELF_REFERENCE"
+  "manifest_self_hash": "OMITTED_TO_AVOID_SELF_REFERENCE",
+  "media_acquisition": {
+    "capture_id": "SELFPI-MICROSD-BOOT-20261130",
+    "status": "BOOT_PARTITION_FILELEVEL_CAPTURED_ENCRYPTED_ROOTFS_PENDING_PRIVILEGED_READ",
+    "source_device": "/dev/disk12 (session-local)",
+    "device_bytes": 125069950976,
+    "boot_partition": "/dev/disk12s1",
+    "boot_partition_bytes": 536870912,
+    "boot_partition_uuid": "5C2AF973-81AA-3327-B348-9727D391AFA9",
+    "boot_partition_file_count": 560,
+    "boot_partition_tree_entry_count": 577,
+    "boot_partition_regular_file_bytes": 71170194,
+    "encrypted_archive": "source/MICROSD-BOOT-20261130/MICROSD-BOOT-FILELEVEL.tar.gz.age",
+    "encrypted_archive_sha256": "b5ca307044d2c435c2127ef904030886672437f029a8b80804373fc4b3021fcd",
+    "encrypted_archive_bytes": 57437593,
+    "per_file_hash_manifest": "source/MICROSD-BOOT-20261130/MICROSD-BOOT-MANIFEST.json",
+    "per_file_hash_manifest_sha256": "60d83a243cd3fa09f57d17e604235e9172a9218f3648eb049679e11a7ab43219",
+    "encryption": "age",
+    "recipient_fingerprint": "SHA256:FSCQpQu4Re4ImKFyvv29RuhJJ/U5mGRLstD56y6qqWg",
+    "sensitive_files_plaintext_in_repository": false,
+    "rootfs_partition": "/dev/disk12s2",
+    "rootfs_partition_bytes": 124524691456,
+    "rootfs_acquisition_status": "PENDING_PRIVILEGED_READ_PERMISSION_DENIED",
+    "whole_device_image": false,
+    "whole_device_sha256": null
+  }
 }
