@@ -1,0 +1,49 @@
+{
+  "receipt_version": "0.2.0",
+  "receipt_type": "AGENTBRIDGE_SELFGRAPH_LOCAL_EXECUTION_AND_RECONTACT",
+  "timestamp_local": "2026-12-02",
+  "repository": "situaedmilly/ourself-agent-bridge-kernel",
+  "branch": "feat/agentbridge-selfgraph-v0.2",
+  "validated_commit": "16591f13c6d5fb46e08da86ba6eb990edac5a580",
+  "base_main": "c76ed204441677a13449197544dffa02bed5e5de",
+  "execution_seat": {
+    "host": "OURSELFMAC.local",
+    "platform": "macOS arm64",
+    "node": "v22.23.0",
+    "worktree": "/tmp/AGENTBRIDGE-SELFGRAPH-REFRESH-20261202",
+    "worktree_isolated_from_founder_dirty_clones": true
+  },
+  "results": {
+    "focused_tests": "PASS",
+    "tests_passed": 7,
+    "tests_failed": 0,
+    "runtime_manifest_recontact": "PASS",
+    "source_manifest_records": 73,
+    "graph_nodes": 46,
+    "graph_edges": 45,
+    "same_repository_source_blob_pins": "47/47 PASS",
+    "current_main_source_blob_pins": "31/31 PASS",
+    "malformed_records": 0,
+    "duplicate_source_ids": false,
+    "unresolved_node_sources": 0,
+    "unresolved_edges": 0,
+    "authority_grant_by_graph": "FORBIDDEN",
+    "effect_claim_without_authority_and_witness": "FORBIDDEN"
+  },
+  "artifacts_sha256": {
+    "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.2.json": "cdca435d158464d3036b326e64c01d511f301f66fb22405b4b4d096d934f1d28",
+    "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.2.tsv": "00732f0e0f06b9b36a966f2cba1ace754e07ff272a6debe9dcc402ad652e619b",
+    "specifications/selfgraph-agentbridge/README.md": "496d606b3a7ba284e866df5466a7ba76735617ba37442cecdc9dba0f4f2c9a2b",
+    "runtime/agentbridge-selfgraph.mjs": "9b9e53ea146da468e31a0d571481a381afc05af416acb11ae428a662d1e5fc2d",
+    "specifications/selfgraph-agentbridge/tests/agentbridge-selfgraph.test.mjs": "b2859462e559576853084e89d78528c5990746fd65874d06b5b1c7a56de82797",
+    "specifications/selfgraph-agentbridge/FOUNDERGPT-EXECUTION-DELEGATION-v0.1.md": "d02b33d0c47b9fc1de5701b669b5037733693cad82ed252c0932235f15737ed7"
+  },
+  "execution_boundaries": {
+    "github_actions_used": false,
+    "host_runtime_or_pi_actuation": "NOT_PERFORMED",
+    "unified_agentbridge_runtime_realization": "NOT_ESTABLISHED",
+    "founder_execution_delegation": "PERSISTED_IN_PROJECT_DOCTRINE",
+    "platform_permission_bypass": "NOT_CLAIMED"
+  },
+  "receipt_semantics": "Local Mac execution validates the graph artifacts and exact source pins. It does not claim that SELFPI booted, OURSELFD was activated, or a remote/physical effect occurred."
+}
