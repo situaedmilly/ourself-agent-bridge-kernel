@@ -1,0 +1,28 @@
+{
+  "schema_version": "ourself.agentbridge.external-source-recontact.v0.1",
+  "observed_at": "2026-12-02",
+  "repository": "situaedmilly/ourself-agent-bridge-kernel",
+  "graph_version": "0.3.0",
+  "source_manifest": "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.3.tsv",
+  "external_source_rows": 26,
+  "exact_git_blob_matches": 26,
+  "mismatches": 0,
+  "unrecontactable_after_repair": 0,
+  "stale_reference_repairs": [
+    {
+      "source_ids": [
+        "SRC-036",
+        "SRC-037",
+        "SRC-038"
+      ],
+      "previous_ref": "feat/selfgraph-reality-v0.1",
+      "previous_commit": "dbbd0f8e426f646809f9965e47df7923c7a93014",
+      "current_reachable_ref": "feat/selfgraph-identity-admission-authority-v0.1",
+      "current_commit": "e1a3fff86c57db729758b67eb7026efc3800c770",
+      "blob_sha_preserved": true,
+      "reason": "The old branch commit was no longer reachable through GitHub content API; each exact blob was recontacted at the later descendant commit and returned the identical SHA."
+    }
+  ],
+  "verification_method": "GitHub repository content recontact at exact commit refs; returned Git blob SHA compared to manifest SHA.",
+  "standing": "SOURCE_BYTES_MATCHED; historical commit addressability corrected without changing file content."
+}

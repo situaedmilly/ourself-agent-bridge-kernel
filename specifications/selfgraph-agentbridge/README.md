@@ -160,3 +160,8 @@ The GBTSELF Action bridge is now version-controlled under `runtime/gbtself-actio
 The deployed preflight no longer assumes OURSELFD port 49307. It reads the configured private runtime file, derives the ephemeral loopback port, and verifies PID, host, port, instance ID, and boot ID against the live health response. The December 2 recontact verified GBTSELF on 49321 and OURSELFD on 49376.
 
 This resolves a stale health-address blocker, not the execution gate. The local OURSELFD exposes only `CREATE_LOCAL_WITNESS`; `REALIZE_ACTIONGPT_EXECUTION` is not callable. The exact action contract is absent, remote execution remains explicitly denied, the trusted issuer registry is not independently pinned, institutional admission is unresolved, and actual Custom GPT transcript-to-origin correlation is not established. No action was dispatched and no external effect is claimed.
+
+
+### External source pin recontact
+
+All 26 external-repository source bindings were recontacted at their exact commit refs and matched their recorded Git blob SHA. Three historical SELFVEREIGN-ADDRESSELF source refs had become unreachable by their old branch commit; their exact unchanged blobs were verified at the later reachable identity/admission/authority commit, and the v0.3 manifest was repinned to that descendant. No source bytes were changed.
