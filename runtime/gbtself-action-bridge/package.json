@@ -1,0 +1,11 @@
+{
+  "name": "ourself-gbtself-action-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Loopback-bound GPTSELF Action ingress, preflight and independently gated execution membrane.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "start": "node src/server.mjs"
+  }
+}

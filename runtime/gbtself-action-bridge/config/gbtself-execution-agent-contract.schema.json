@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/gbtself-execution-agent-contract.v1.json",
+  "title": "GBTSELF callable execution-agent contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["recordType","schemaVersion","agentId","runtimeId","capabilityId","status","readiness","contractSha256","buildSha256","instanceId","executionMode","dispatchProtocol","effectBoundary"],
+  "properties": {
+    "recordType": {"const":"GBTSELF_EXECUTION_AGENT_CONTRACT"},
+    "schemaVersion": {"const":1},
+    "agentId": {"type":"string","minLength":1,"maxLength":128},
+    "runtimeId": {"const":"GBTSELF_ACTION_BRIDGE"},
+    "capabilityId": {"const":"REALIZE_ACTIONGPT_EXECUTION"},
+    "status": {"enum":["READY","UNAVAILABLE","DISABLED"]},
+    "readiness": {"enum":["EXECUTABLE","PREFLIGHT_ONLY","UNRESOLVED"]},
+    "contractSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "buildSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "instanceId": {"type":"string","minLength":1,"maxLength":128},
+    "executionMode": {"const":"EXACT_CONTRACT_SINGLE_DISPATCH"},
+    "dispatchProtocol": {"const":"HTTP_POST_JSON_NO_REDIRECT_NO_RETRY"},
+    "effectBoundary": {
+      "type":"object","additionalProperties":false,
+      "required":["class","target","scope","reversible"],
+      "properties":{
+        "class":{"enum":["LOCAL_MUTATION","EXTERNAL_MUTATION"]},
+        "target":{"type":"string","minLength":1},
+        "scope":{"type":"string","minLength":1},
+        "reversible":{"type":"boolean"}
+      }
+    }
+  },
+  "description":"Live runtime evidence only. A static template never establishes that the capability is callable."
+}

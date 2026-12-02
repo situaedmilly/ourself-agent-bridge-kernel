@@ -1,0 +1,364 @@
+openapi: 3.1.0
+info:
+  title: GBTSELF Action Gateway
+  version: 0.2.1
+  description: >-
+    HTTPS bridge to OURSELF local reality via the named AETHERBRIDGE Cloudflare
+    Tunnel. GET /v1/reality is an authenticated, read-only observation.
+    POST /REALIZE/ACTIONGPT is preflight only and intentionally does not dispatch
+    execution. The public Action hostname is gbtself.getsituated.online. Read-only reality retrieval remains subject to the independent PipePortal admission gate.
+servers:
+  - url: https://gbtself.getsituated.online
+    description: Stable Action hostname routed through named Cloudflare tunnel AETHERBRIDGE directly to the loopback-bound GBTSELF bridge
+security:
+  - BearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getGbtselfBridgeHealth
+      summary: Check endpoint reachability
+      security: []
+      responses:
+        '200':
+          description: Bridge is reachable; contains no private state.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service:
+                    type: string
+                  status:
+                    type: string
+                  authentication:
+                    type: string
+                  externalEffect:
+                    type: boolean
+  /v1/reality:
+    get:
+      operationId: getOurselfReadOnlyReality
+      summary: Read current OURSELF runtime standing
+      description: >-
+        Returns a bounded, authenticated, read-only observation from the existing
+        AETHERBRIDGE PipePortal. This endpoint does not perform mutations or
+        dispatch actions.
+      responses:
+        '200':
+          description: Read-only status observation.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, source, externalEffect]
+                properties:
+                  service:
+                    type: string
+                  source:
+                    type: string
+                  observedAt:
+                    type: [string, 'null']
+                  currentReality:
+                    type: string
+                  standings:
+                    type: object
+                    additionalProperties: true
+                  blockedFronts:
+                    type: array
+                    items:
+                      type: string
+                  unresolvedBindings:
+                    type: array
+                    items:
+                      type: string
+                  continuityStanding:
+                    type: string
+                  counts:
+                    type: object
+                    properties:
+                      matters:
+                        type: [integer, 'null']
+                      selfstatements:
+                        type: [integer, 'null']
+                  endpoint:
+                    type: object
+                    additionalProperties: true
+                  externalEffect:
+                    type: boolean
+        '401':
+          description: Missing or invalid bearer API key.
+        '502':
+          description: PipePortal read-only observation is unavailable or denied by its independent trust-admission gate. The bridge does not bypass this gate.
+  /reality:
+    get:
+      operationId: getOurselfReadOnlyRealityDiagnostic
+      summary: Read current OURSELF runtime standing via short-path alias
+      description: >-
+        Authenticated, read-only alias for /v1/reality used to diagnose Action
+        routing. Does not mutate state or dispatch execution.
+      responses:
+        '200':
+          description: Current read-only OURSELF state.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, source, currentReality, externalEffect]
+                properties:
+                  service:
+                    type: string
+                  source:
+                    type: string
+                  currentReality:
+                    type: string
+                  externalEffect:
+                    type: boolean
+        '401':
+          description: Missing or invalid bearer API key.
+        '502':
+          description: PipePortal read-only observation is unavailable or denied by its independent trust-admission gate. The bridge does not bypass this gate.
+  /REALIZE/ACTIONGPT:
+    post:
+      operationId: realizeActionGptPreflight
+      summary: Evaluate GBTSELF execution preconditions without dispatch
+      description: >-
+        Preflight only. Recontacts local authority and institutional standing
+        evidence and probes the existing local OURSELFD health endpoint without
+        invoking its actuator. Returns an origin receipt identifier and request
+        contract digest so an actual Custom GPT Preview transcript can be
+        correlated with the bridge log. The bridge remains blocked until that
+        caller correlation, an exact runtime-bound grant, a callable agent with
+        the requested capability, and institutional standing are independently
+        established. No execution, repository mutation, or external effect occurs.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandId, mode]
+              additionalProperties: false
+              properties:
+                commandId:
+                  type: string
+                  enum: [REALIZE_ACTIONGPT]
+                mode:
+                  type: string
+                  enum: [preflight]
+      responses:
+        '200':
+          description: Preflight-only evaluation. Returns BLOCKED_BY_MISSING_RUNTIME_PREIMAGE when any prerequisite is unresolved, or PREFLIGHT_GATES_SATISFIED_NO_DISPATCH when all independent gates validate. This route never dispatches execution.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  commandId:
+                    type: string
+                  status:
+                    type: string
+                  execution:
+                    type: object
+                    properties:
+                      requested:
+                        type: boolean
+                      dispatched:
+                        type: boolean
+                      gatesSatisfied:
+                        type: boolean
+                      dispatchBoundary:
+                        type: string
+                        const: PREFLIGHT_ONLY_NO_DISPATCH
+                      externalEffect:
+                        type: boolean
+                  preconditions:
+                    type: object
+                    additionalProperties:
+                      type: boolean
+                  reasons:
+                    type: array
+                    items:
+                      type: string
+                  originReceipt:
+                    type: object
+                    required: [requestId, occurredAt, route, result, persisted, requestContractSha256]
+                    properties:
+                      requestId:
+                        type: string
+                        format: uuid
+                      occurredAt:
+                        type: string
+                        format: date-time
+                      route:
+                        type: string
+                      result:
+                        type: string
+                      persisted:
+                        type: boolean
+                      requestContractSha256:
+                        type: string
+                  observations:
+                    type: object
+                    properties:
+                      thirdEyeReverSelf:
+                        $ref: '#/components/schemas/ThirdEyeReverSelf'
+                    additionalProperties: true
+                  observedAt:
+                    type: string
+                    format: date-time
+                  endpoint:
+                    type: object
+                    additionalProperties: true
+        '400':
+          description: Request does not match the preflight contract.
+        '401':
+          description: Missing or invalid bearer API key.
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        service:
+          type: string
+        status:
+          type: string
+        authentication:
+          type: string
+        externalEffect:
+          type: boolean
+    RealityResponse:
+      type: object
+      properties:
+        service:
+          type: string
+        source:
+          type: string
+        observedAt:
+          type: string
+        currentReality:
+          type: string
+        standings:
+          type: object
+          additionalProperties: true
+        blockedFronts:
+          type: array
+          items:
+            type: string
+        unresolvedBindings:
+          type: array
+          items:
+            type: string
+        continuityStanding:
+          type: string
+        counts:
+          type: object
+          properties:
+            matters:
+              type: integer
+            selfstatements:
+              type: integer
+        endpoint:
+          type: object
+          additionalProperties: true
+        externalEffect:
+          type: boolean
+    PreflightRequest:
+      type: object
+      required:
+        - commandId
+        - mode
+      properties:
+        commandId:
+          type: string
+          enum:
+            - REALIZE_ACTIONGPT
+        mode:
+          type: string
+          enum:
+            - preflight
+    PreflightResponse:
+      type: object
+      properties:
+        commandId:
+          type: string
+        status:
+          type: string
+        execution:
+          type: object
+          properties:
+            requested:
+              type: boolean
+            dispatched:
+              type: boolean
+            externalEffect:
+              type: boolean
+        preconditions:
+          type: object
+          additionalProperties:
+            type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+        endpoint:
+          type: object
+          additionalProperties: true
+    ThirdEyeReverSelf:
+      type: object
+      properties:
+        status:
+          type: string
+        configStatus:
+          type: string
+        executionEligible:
+          type: boolean
+        actionContract:
+          type: object
+          additionalProperties: true
+        trustedIssuerRegistry:
+          type: object
+          properties:
+            status:
+              type: string
+            sha256:
+              type: [string, 'null']
+            independentlyPinned:
+              type: boolean
+            enabledIssuerCount:
+              type: integer
+          additionalProperties: true
+        executionAuthorization:
+          type: object
+          additionalProperties: true
+        executionAgent:
+          type: object
+          additionalProperties: true
+        institutionalAdmission:
+          type: object
+          additionalProperties: true
+        gates:
+          type: object
+          properties:
+            actionContractEstablished:
+              type: boolean
+            executionAuthorityEstablished:
+              type: boolean
+            callableExecutionAgentAvailable:
+              type: boolean
+            institutionalStandingEstablished:
+              type: boolean
+          additionalProperties: false
+        dispatchBoundary:
+          type: string
+          const: PREFLIGHT_ONLY_NO_DISPATCH
+        externalEffect:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+      additionalProperties: true
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque API key

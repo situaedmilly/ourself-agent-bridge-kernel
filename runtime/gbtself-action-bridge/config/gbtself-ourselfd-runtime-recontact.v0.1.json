@@ -1,0 +1,18 @@
+{
+  "schema_version": "ourself.gbtself-ourselfd-runtime-recontact.v0.1",
+  "runtime_file_environment": "GBTSELF_OURSELFD_RUNTIME_FILE",
+  "source_contract": {
+    "file_type": "regular_file",
+    "symlink": "FORBIDDEN",
+    "permissions": "OWNER_READ_WRITE_ONLY_OR_STRICTER",
+    "status": "READY",
+    "host": "127.0.0.1",
+    "port": "EPHEMERAL_LOOPBACK_PORT",
+    "identity_fields": ["pid", "port", "host", "instance_id", "boot_id"]
+  },
+  "health_binding": "HTTP_RESPONSE_MUST_MATCH_ALL_RUNTIME_IDENTITY_FIELDS",
+  "fallback_static_port": "49307_HISTORICAL_ONLY_NOT_USED_WHEN_RUNTIME_FILE_IS_CONFIGURED",
+  "execution_capability": "REALIZE_ACTIONGPT_EXECUTION",
+  "current_local_capability": "CREATE_LOCAL_WITNESS",
+  "default_decision": "DENY"
+}

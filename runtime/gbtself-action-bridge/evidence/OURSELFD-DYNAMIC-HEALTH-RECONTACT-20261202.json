@@ -1,0 +1,117 @@
+{
+  "schema_version": "ourself.gbtself.dynamic-ourselfd-recontact.v0.1",
+  "observed_at": "2026-12-02T23:21:00+00:00",
+  "service": {
+    "id": "GBTSELF_ACTION_BRIDGE",
+    "host": "127.0.0.1",
+    "port": 49321,
+    "launchd_label": "com.ourself.gbtself.action-bridge",
+    "pid_after_reload": 64906,
+    "health": "HTTP_200_LISTENING",
+    "bearer_secret_disclosed": false
+  },
+  "ourselfd_runtime": {
+    "runtime_state_file": "~/\\.copilot/session-state/7bc55404-16ac-4216-932e-395908d9f4d0/files/ourself-core-consumer-proof/ourselfd/state/launchd-resident-v1/runtime.json",
+    "runtime_file_mode": "0600",
+    "runtime_status": "READY",
+    "host": "127.0.0.1",
+    "port": 49376,
+    "pid": 5854,
+    "instance_id": "6142893f-00d2-4bd2-871e-7f784da7ac11",
+    "boot_id": "cdf06c06-e599-46fc-a94b-2b5513db6120"
+  },
+  "correction": {
+    "old_preflight_endpoint": "http://127.0.0.1:49307/health",
+    "new_resolution": "runtime.json -> ephemeral loopback endpoint",
+    "runtime_file_validation": [
+      "regular_file",
+      "non_symlink",
+      "mode_0600_or_stricter",
+      "status_READY",
+      "host_127.0.0.1",
+      "valid_port",
+      "pid",
+      "instance_id",
+      "boot_id"
+    ],
+    "health_identity_match": {
+      "pid": true,
+      "port": true,
+      "host": true,
+      "instance_id": true,
+      "boot_id": true
+    },
+    "launchd_environment_variable": "GBTSELF_OURSELFD_RUNTIME_FILE",
+    "launchd_plist_reloaded": true,
+    "service_restarted": true
+  },
+  "tests": {
+    "preflight_and_reverself": "PASS",
+    "passed": 15,
+    "failed": 0,
+    "dynamic_runtime_endpoint_test": "PASS",
+    "invalid_runtime_fails_closed": "PASS",
+    "tests_sha256": {
+      "scripts/test-preflight.mjs": "449ba3ff4b4fe31c28f20c0512181d416301681c51dace5a2d08579b17ce0d39",
+      "scripts/test-reverself.mjs": "ecb815706ecca093bc85685a79d1deeec3fbb87e027268b2483af2642d965be0"
+    }
+  },
+  "preflight_recontact": {
+    "source": "DIRECT_LOCAL_PREFLIGHT_FUNCTION_RECONTACT_AFTER_DEPLOYMENT",
+    "status": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+    "execution_permitted": false,
+    "service_reachable": true,
+    "service_status": "READY",
+    "runtime_endpoint": "http://127.0.0.1:49376/health",
+    "runtime_identity_verified": true,
+    "runtime_identity_checks": {
+      "pid": true,
+      "port": true,
+      "host": true,
+      "instance_id": true,
+      "boot_id": true
+    },
+    "capabilities": [
+      "CREATE_LOCAL_WITNESS"
+    ],
+    "requested_capability": "REALIZE_ACTIONGPT_EXECUTION",
+    "requested_capability_exposed": false,
+    "action_contract": "NOT_FOUND",
+    "trusted_issuer_registry_independently_pinned": false,
+    "authority_remote_execution_allowed": false,
+    "institutional_standing_established": false,
+    "dispatch": false,
+    "external_effect": false,
+    "bridge_origin_preflight_reinvoked_after_patch": false,
+    "reason": "Tool safety blocked a second authenticated POST to the preflight route; the same deployed preflight function was directly recontacted read-only and bound to the live runtime identity."
+  },
+  "standing": "SERVICE_RECONTACT_CORRECTED; EXECUTION AUTHORITY/CAPABILITY/INSTITUTIONAL ADMISSION REMAIN DEFAULT-DENY",
+  "hashes": {
+    "src/server.mjs": "0d8c0ec06181c7b9d0ee278998bb6c635899c5b9ffb8ef011ea4e8ec2820f4a7",
+    "src/preflight.mjs": "e477942c1bb6e22b74d7367c4beca93357da5776253b5254e1e1842263e5c9f4",
+    "src/reverself.mjs": "09794e74998c26ea242eacbee175fd9187675f3ff5118afa416de3aade111418",
+    "config/gbtself-reverself-gate-matrix.v1.json": "cfa055b7a15a15b4375f064bb15cc2e4040e189298e62479d6a3a9a5fc2498d9",
+    "scripts/test-preflight.mjs": "7707e89b90de55ffe569e8eb75118aca30a8d2c31e7239a28ea890f3a9eb1815",
+    "scripts/test-reverself.mjs": "ecb815706ecca093bc85685a79d1deeec3fbb87e027268b2483af2642d965be0",
+    "LaunchAgent/com.ourself.gbtself.action-bridge.plist": "f748b8115ce89a6b0bf1b9a8743cea9d29ded742932d3061a3d82cfe7d7bdfd8",
+    "backup_patch_files": {
+      "preflight.mjs.patch": "47cd3f0c973a031b4c86a726716151d33ba91b807a6572a116527bc4421c2519",
+      "server.mjs.patch": "e88151e25dc527f57874ee637bdc4c4ba6ee650dc5ee8ad15219908a1ce827f9",
+      "preflight.mjs.identity-binding-fix.patch": "3dfb51c6d0ed793b3fc166426630d086e5f8a5deb6f41ed0b466e7b336a2acd5"
+    },
+    "deployed_source_sha256": {
+      "src/server.mjs": "0d8c0ec06181c7b9d0ee278998bb6c635899c5b9ffb8ef011ea4e8ec2820f4a7",
+      "src/preflight.mjs": "e477942c1bb6e22b74d7367c4beca93357da5776253b5254e1e1842263e5c9f4",
+      "src/reverself.mjs": "09794e74998c26ea242eacbee175fd9187675f3ff5118afa416de3aade111418",
+      "config/gbtself-reverself-gate-matrix.v1.json": "cfa055b7a15a15b4375f064bb15cc2e4040e189298e62479d6a3a9a5fc2498d9"
+    },
+    "launchd_plist_sha256": "f748b8115ce89a6b0bf1b9a8743cea9d29ded742932d3061a3d82cfe7d7bdfd8",
+    "repository_runtime_contract_sha256": "2b706987b5c333ea9511b77fd96405249527b06bf1bfff5871a92250d83454b8"
+  },
+  "rollback": {
+    "original_source_backups": "/Users/millysituated/OURSELF/evidence/GBTSELF-DYNAMIC-OURSELFD-20261202",
+    "original_launchd_plist_backup": "/Users/millysituated/OURSELF/evidence/GBTSELF-DYNAMIC-OURSELFD-20261202/launchd.plist.before",
+    "rollback_action": "restore backed-up source and plist; launchctl bootout/bootstrap; recontact health"
+  },
+  "secrets": "No token or private-key bytes were read into output, copied to evidence, or disclosed."
+}

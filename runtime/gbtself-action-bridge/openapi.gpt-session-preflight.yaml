@@ -1,0 +1,131 @@
+openapi: 3.1.0
+info:
+  title: GBTSELF Action Bridge · GPT Session Preflight
+  version: 0.3.0
+  description: >-
+    Shared OURSELF GBTSELF Action surface for Custom GPTs. This schema exposes
+    public health and authenticated REALIZE_ACTIONGPT preflight only. It does
+    not expose execution dispatch. Every preflight returns an origin receipt
+    and preserves default-deny when authority, runtime, or institutional
+    preimages are unresolved.
+servers:
+  - url: https://gbtself.getsituated.online
+    description: Named AETHERBRIDGE Cloudflare Tunnel, verified 2026-11-17
+paths:
+  /health:
+    get:
+      operationId: getGbtselfBridgeHealth
+      summary: Check GBTSELF Action Bridge availability
+      security: []
+      responses:
+        '200':
+          description: Public minimal health response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, status, authentication, externalEffect]
+                properties:
+                  service:
+                    const: GBTSELF_ACTION_BRIDGE
+                  status:
+                    const: LISTENING
+                  authentication:
+                    type: string
+                  externalEffect:
+                    const: false
+  /REALIZE/ACTIONGPT:
+    post:
+      operationId: realizeActionGptPreflight
+      summary: Recontact REALIZE_ACTIONGPT preconditions without dispatch
+      description: >-
+        Preflight only. This operation never dispatches execution. It reads
+        current authority, institutional standing, action-contract, issuer,
+        and execution-agent evidence. When prerequisites are unresolved it
+        returns BLOCKED_BY_MISSING_RUNTIME_PREIMAGE with reasons and a
+        persisted origin receipt. A successful HTTP response does not mean
+        execution is authorized.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commandId, mode]
+              additionalProperties: false
+              properties:
+                commandId:
+                  const: REALIZE_ACTIONGPT
+                mode:
+                  const: preflight
+      responses:
+        '200':
+          description: Preflight result. Dispatch is never performed.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [commandId, status, execution, originReceipt, reasons]
+                properties:
+                  commandId:
+                    const: REALIZE_ACTIONGPT
+                  status:
+                    type: string
+                  observedAt:
+                    type: string
+                    format: date-time
+                  execution:
+                    type: object
+                    required: [requested, dispatched, gatesSatisfied, dispatchBoundary, externalEffect]
+                    properties:
+                      requested:
+                        const: false
+                      dispatched:
+                        const: false
+                      gatesSatisfied:
+                        type: boolean
+                      dispatchBoundary:
+                        const: PREFLIGHT_ONLY_NO_DISPATCH
+                      externalEffect:
+                        const: false
+                  preconditions:
+                    type: object
+                    additionalProperties:
+                      type: boolean
+                  originReceipt:
+                    type: object
+                    required: [requestId, occurredAt, route, result, persisted, requestContractSha256]
+                    properties:
+                      requestId:
+                        type: string
+                        format: uuid
+                      occurredAt:
+                        type: string
+                        format: date-time
+                      route:
+                        const: /REALIZE/ACTIONGPT
+                      result:
+                        type: string
+                      persisted:
+                        type: boolean
+                      requestContractSha256:
+                        type: string
+                        pattern: '^[a-f0-9]{64}$'
+                  reasons:
+                    type: array
+                    items:
+                      type: string
+                  nextAdmissibleStep:
+                    type: string
+        '400':
+          description: Request does not match the exact preflight contract.
+        '401':
+          description: Missing or invalid GBTSELF bearer key.
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque API key

@@ -1,0 +1,217 @@
+{
+  "receiptType": "GBTSELF_ACTIONGPT_PAIRING_WITNESS",
+  "version": "1.6.0",
+  "witnessedAt": "2026-10-24T18:25:08.683Z",
+  "gpt": {
+    "name": "SELFCOMM \u00b7 GPTSELF MUTATOR.",
+    "editorUrl": "https://chatgpt.com/gpts/editor/g-6aa0097886a8819187ccc4c2c0a9bdb1",
+    "privateGptUrl": "https://chatgpt.com/g/g-6aa0097886a8819187ccc4c2c0a9bdb1-selfcomm-gptself-mutator",
+    "savedState": "LIVE_ONLY_ME",
+    "authenticationUi": "API_KEY_BEARER",
+    "bearerCredentialSet": true,
+    "credentialMaterialInReceipt": false,
+    "schemaServerUrl": "https://gbtself.getmomentum.cloud",
+    "schemaParserErrors": 0,
+    "registeredOperations": [
+      "GET /health",
+      "GET /v1/reality (Bearer-authenticated read-only)",
+      "GET /reality (Bearer-authenticated short-path alias)",
+      "POST /REALIZE/ACTIONGPT (preflight only)"
+    ]
+  },
+  "endpoint": {
+    "exactEndpoint": "https://gbtself.getmomentum.cloud",
+    "stability": "NAMED_CLOUDFLARE_TUNNEL_AETHERBRIDGE",
+    "tunnelName": "AETHERBRIDGE",
+    "tunnelId": "99bdf918-3d14-480e-ad86-312a68fc82db",
+    "localListener": "127.0.0.1:49321",
+    "upstream": "AETHERBRIDGE_PIPEPORTAL at 127.0.0.1:49320",
+    "directVerification": "7/7 PASS",
+    "directAuthenticatedReality": "HTTP 200; externalEffect=false",
+    "directUnauthenticatedReality": "HTTP 401"
+  },
+  "endToEndActionObservations": [
+    {
+      "operation": "GET /health",
+      "occurredAt": "2026-10-24T15:50:14.315Z",
+      "hostReceipt": "HEALTH_PROBE",
+      "actionTranscript": "Request reached origin, response body/status not surfaced",
+      "status": "ORIGIN_REACHABILITY_OBSERVED"
+    },
+    {
+      "operation": "GET /reality",
+      "occurredAt": "2026-10-24T15:57:15.608Z",
+      "originReceiptAt": "2026-10-24T15:57:15.611Z",
+      "originRequestId": "1df0ff82-a042-47e5-a8ee-6b6441039d7c",
+      "originResult": "READ_ONLY_OBSERVATION",
+      "actionTranscript": {
+        "service": "GBTSELF_ACTION_BRIDGE",
+        "source": "AETHERBRIDGE_PIPEPORTAL",
+        "observedAt": "2026-10-24T15:57:15.608Z",
+        "currentReality": "BUBBLESELF-ALCHEMY",
+        "standings": {
+          "ingress": "LISTENING",
+          "matter_receipts": "LOCAL_DURABLE",
+          "evaluation": "OBSERVED_COMPLETED_LOCAL",
+          "custody": "OBSERVED_CANONICAL_LOCAL_READBACK",
+          "production": "NOT_DEPLOYED",
+          "remote_github_custody": "NOT_ESTABLISHED",
+          "hollaback": "NOT_DELIVERED"
+        },
+        "blockedFronts": [
+          "PUBLIC_DEPLOYMENT",
+          "HOLLABACK"
+        ],
+        "unresolvedBindings": [],
+        "continuityStanding": "BOUND_LOCAL_EVALUATION",
+        "counts": {
+          "matters": 4,
+          "selfstatements": 3
+        },
+        "externalEffect": false
+      },
+      "actionHttpStatusInTranscript": "NOT_EXPOSED",
+      "result": "AUTHENTICATED_READ_ONLY_END_TO_END_PAIRING_ESTABLISHED"
+    },
+    {
+      "operation": "GET /v1/reality",
+      "attemptedAt": "2026-10-24T16:01:29.245Z",
+      "attemptCount": 1,
+      "actionTranscript": "Action invoked once; HTTP status and JSON response not exposed; no exact error message returned",
+      "matchingOriginReceipt": false,
+      "retryPerformed": false,
+      "externalEffect": false,
+      "result": "NOT_ESTABLISHED_FOR_THIS_PATH"
+    },
+    {
+      "operation": "GET /reality",
+      "actionTranscriptObservedAt": "2026-10-24T16:36:29.979Z",
+      "originReceiptAt": "2026-10-24T16:36:29.981Z",
+      "originRequestId": "7149657e-30a2-4cd5-8c12-7d34e233a84c",
+      "originResult": "READ_ONLY_OBSERVATION",
+      "actionResponseSurfaced": true,
+      "httpStatusSurfaced": false,
+      "currentReality": "BUBBLESELF-ALCHEMY",
+      "externalEffect": false
+    },
+    {
+      "operation": "GET /v1/reality",
+      "actionTranscriptObservedAt": "2026-10-24T16:39:01.073Z",
+      "originReceiptAt": "2026-10-24T16:39:01.076Z",
+      "originRequestId": "3e8afec2-4d47-4d0d-a8e9-050c58c19a9d",
+      "originResult": "READ_ONLY_OBSERVATION",
+      "actionResponseSurfaced": true,
+      "httpStatusSurfaced": false,
+      "currentReality": "BUBBLESELF-ALCHEMY",
+      "externalEffect": false,
+      "result": "AUTHENTICATED_READ_ONLY_END_TO_END_PAIRING_ESTABLISHED"
+    },
+    {
+      "operation": "POST /REALIZE/ACTIONGPT",
+      "channel": "ACTUAL_CUSTOM_GPT_ACTION_ATTEMPT",
+      "requestAttempted": true,
+      "originReceiptObserved": false,
+      "responseSurfaced": false,
+      "httpStatusSurfaced": false,
+      "exactErrorSurfaced": false,
+      "retryPerformed": false,
+      "result": "GPT_POST_PREFLIGHT_TRANSPORT_UNRESOLVED"
+    },
+    {
+      "operation": "POST /REALIZE/ACTIONGPT",
+      "channel": "PUBLIC_HTTPS_HOST_TEST_FROM_MAC_NOT_CUSTOM_GPT",
+      "originReceiptAt": "2026-10-24T16:43:19.397Z",
+      "originRequestId": "f47f8aef-c79a-46e5-acb8-a63e3014667b",
+      "httpStatus": 200,
+      "responseStatus": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+      "executionDispatched": false,
+      "externalEffect": false,
+      "preconditions": {
+        "endpointRuntimeReachable": true,
+        "actualActionEditorConfigurationObserved": true,
+        "actionAuthenticationConfiguredAndObserved": true,
+        "requestContractObservedFromActualAction": false,
+        "executionAuthorityRecontactedForThisRuntime": false,
+        "callableOURSELFExecutionAgentAvailable": false
+      }
+    },
+    {
+      "operation": "POST /REALIZE/ACTIONGPT",
+      "channel": "ACTUAL_CUSTOM_GPT_CONVERSATION",
+      "attemptCount": 1,
+      "invocationSubmittedAt": "2026-10-24T18:25:07.607Z",
+      "originReceiptAt": "2026-10-24T18:25:08.683Z",
+      "originRequestId": "d7d26991-cb80-4dd0-a586-43585640cbff",
+      "originResult": "PREFLIGHT_BLOCKED",
+      "requestContractSha256": "a21da6bc5ff6c9bdf6273ad4cb5ef81c57c3e1b47958ca759bba026c724855bc",
+      "actionTranscript": {
+        "responseSurfaced": true,
+        "observedAt": "2026-10-24T18:25:08.683Z",
+        "httpStatusSurfaced": false,
+        "execution": {
+          "requested": false,
+          "dispatched": false,
+          "externalEffect": false
+        },
+        "preconditions": {
+          "endpointRuntimeReachable": true,
+          "actualActionEditorConfigurationObserved": true,
+          "actionAuthenticationConfiguredAndObserved": true,
+          "requestContractObservedAtOrigin": true,
+          "requestContractObservedFromActualAction": false,
+          "executionAuthorityRecontactedForThisRuntime": true,
+          "executionAuthorityEstablishedForThisRuntime": false,
+          "callableOURSELFExecutionAgentServiceReachable": true,
+          "callableOURSELFExecutionAgentAvailable": false,
+          "institutionalStandingRecontacted": true,
+          "institutionalStandingEstablished": false
+        },
+        "reasons": [
+          "customGptInvocationNotCorrelatedToOriginReceipt",
+          "executionAuthorityNotEstablishedForThisRuntime",
+          "callableOURSELFExecutionAgentNotExposedForRequestedCapability",
+          "institutionalStandingUnresolved"
+        ]
+      },
+      "matchingOriginReceipt": true,
+      "receiptRequestContractObservedAtOrigin": true,
+      "actualCustomGptTranscriptCorrelatedToOriginAfterResponse": true,
+      "httpStatus": "NOT_EXPOSED",
+      "executionDispatched": false,
+      "externalEffect": false,
+      "retryPerformed": false,
+      "additionalRoutesCalled": false,
+      "result": "GPT_ORIGIN_TRANSCRIPT_CORRELATION_ESTABLISHED_PREFLIGHT_BLOCKED"
+    }
+  ],
+  "conclusion": {
+    "stableEndpointEstablished": true,
+    "customGptConfigurationSaved": true,
+    "authentication": "API_KEY_BEARER_CONFIGURED_AND_VERIFIED_FOR_AUTHENTICATED_READ_ONLY_GET",
+    "actionResponseSurfaced": true,
+    "originReceiptMatched": true,
+    "readOnlyEndToEndPairing": "ESTABLISHED_FOR_GET_/reality_AND_GET_/v1/reality",
+    "executionAgentCallable": false,
+    "executionDispatched": false,
+    "externalEffect": false,
+    "preflight": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+    "commit": false,
+    "push": false,
+    "primaryVersionedRoute": "PASS_GET_/v1/reality_JSON_SURFACED_AND_ORIGIN_RECEIPT_MATCHED",
+    "primaryRouteRetryPerformed": true,
+    "primaryRouteRetryAuthorization": "Founder explicitly authorized the next two gates in this turn",
+    "preflightDisposition": "ACTUAL_CUSTOM_GPT_INVOCATION_CORRELATED_TO_ORIGIN_RECEIPT; BLOCKED_BY_MISSING_RUNTIME_PREIMAGE; NO DISPATCH",
+    "customGptPostPreflightPairing": "ACTUAL_CUSTOM_GPT_CHAT_TRANSCRIPT_CORRELATED_TO_ORIGIN_RECEIPT; PREFLIGHT_BLOCKED",
+    "requestContractObservedFromActualAction": false,
+    "executionAuthorityRecontactedForThisRuntime": true,
+    "institutionalAdmission": "NOT_CLAIMED"
+  },
+  "evidencePaths": [
+    "evidence/action-invocation-witness-20261024.json",
+    "evidence/action-invocations.jsonl",
+    "evidence/endpoint-etch-verification-20261024.json",
+    "evidence/endpoint-state.json",
+    "openapi.yaml",
+    "src/server.mjs"
+  ]
+}

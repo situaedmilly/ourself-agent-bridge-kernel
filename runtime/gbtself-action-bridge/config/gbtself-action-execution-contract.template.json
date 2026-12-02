@@ -1,0 +1,36 @@
+{
+  "recordType": "GBTSELF_ACTION_EXECUTION_CONTRACT",
+  "schemaVersion": 1,
+  "contractId": null,
+  "runtimeId": "GBTSELF_ACTION_BRIDGE",
+  "commandId": "REALIZE_ACTIONGPT",
+  "capabilityId": "REALIZE_ACTIONGPT_EXECUTION",
+  "endpoint": null,
+  "method": "POST",
+  "operationId": null,
+  "requestSchemaSha256": null,
+  "responseContractSha256": null,
+  "bridgeBuildSha256": null,
+  "effectBoundary": {
+    "class": null,
+    "target": null,
+    "scope": null,
+    "reversible": null
+  },
+  "status": "TEMPLATE_ONLY_UNRESOLVED",
+  "requiredBeforeAdmission": [
+    "Founder or delegated action owner identifies the exact intended actuator and target.",
+    "Exact operationId, endpoint and request/response contracts are grounded in the actual Action configuration and service interface.",
+    "The target’s effect boundary and rollback characteristics are independently reviewed.",
+    "bridgeBuildSha256 is computed against the exact reviewed candidate build."
+  ],
+  "effectBoundaryRules": {
+    "class": [
+      "LOCAL_MUTATION",
+      "EXTERNAL_MUTATION"
+    ],
+    "classCannotBeBlankOrInferred": true,
+    "endpointMustNotBeInvented": true,
+    "templateNeverAuthorizesExecution": true
+  }
+}

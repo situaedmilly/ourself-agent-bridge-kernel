@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/gbtself-trusted-issuers.v1.json",
+  "title": "GBTSELF trusted issuer registry v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "registryId",
+    "defaultDecision",
+    "issuers"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "registryId": {
+      "const": "GBTSELF_THIRD_EYE_TRUST_REGISTRY"
+    },
+    "defaultDecision": {
+      "const": "DENY"
+    },
+    "issuers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issuer",
+          "keyId",
+          "purpose",
+          "algorithm",
+          "publicKeyPem",
+          "enabled",
+          "allowedRuntimeIds",
+          "allowedCommands",
+          "allowedCapabilityIds"
+        ],
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "keyId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "purpose": {
+            "enum": [
+              "EXECUTION_AUTHORITY",
+              "INSTITUTIONAL_ADMISSION"
+            ]
+          },
+          "algorithm": {
+            "const": "Ed25519"
+          },
+          "publicKeyPem": {
+            "type": "string",
+            "pattern": "^-----BEGIN PUBLIC KEY-----"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "allowedRuntimeIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allowedCommands": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "allowedCapabilityIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "description": "The file hash must be pinned independently through GBTSELF_TRUST_REGISTRY_SHA256 in the service supervisor environment. A registry file cannot authenticate itself."
+}
