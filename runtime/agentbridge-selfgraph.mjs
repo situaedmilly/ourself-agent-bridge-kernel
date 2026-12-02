@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
-const graph = JSON.parse(readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.2.json"), "utf8"));
-const sources = readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.2.tsv"), "utf8")
+const graph = JSON.parse(readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json"), "utf8"));
+const sources = readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.3.tsv"), "utf8")
   .split("\n").filter((line) => line && !line.startsWith("#"));
 
 const parsedSources = sources.map((line) => line.split("|"));

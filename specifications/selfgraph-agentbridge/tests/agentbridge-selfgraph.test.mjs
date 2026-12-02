@@ -4,18 +4,18 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../../..");
-const graph = JSON.parse(readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.2.json"), "utf8"));
-const sourceLines = readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.2.tsv"), "utf8")
+const graph = JSON.parse(readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json"), "utf8"));
+const sourceLines = readFileSync(resolve(root, "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.3.tsv"), "utf8")
   .split("\n").filter((line) => line && !line.startsWith("#"));
 
 test("AGENTBRIDGE graph is explicitly manifested", () => {
   assert.equal(graph.graph_id, "AGENTBRIDGE");
-  assert.equal(graph.version, "0.2.0");
-  assert.equal(graph.artifact_status, "MANIFESTED_WITH_EXACT_SOURCE_BINDINGS_AND_SELFPI_BOOTREALITY");
+  assert.equal(graph.version, "0.3.0");
+  assert.equal(graph.artifact_status, "MANIFESTED_SOURCE_PINNED_AND_LOCAL_GBTSELF_RUNTIME_RECONTACTED");
 });
 
 test("source custody is exact-file/blob bound", () => {
-  assert.ok(sourceLines.length >= 70);
+  assert.ok(sourceLines.length >= 100);
   for (const line of sourceLines) {
     const [id, repo, path, ref, commit, blobSha, binding] = line.split("|");
     assert.match(id, /^SRC-[0-9]{3}$/);
@@ -46,10 +46,23 @@ test("graph does not claim runtime realization or grant authority", () => {
 
 test("v0.2 binds SELFPI, hardware, interconnection, and THIRDEYE realities", () => {
   const ids = new Set(graph.nodes.map((node) => node.node_id));
-  for (const required of ["SELFPI-BOOTREALITY","OURHARDWARESELF-COMPILER","PIPE-PORTAL-INTERCONNECTION","MODELSELF-HERMES-ADAPTER","BLOBSELF-REVERSE-OBSERVATION","SELFGRAPH-REALISELF-VALIDATOR","ALCHEMYAGENTBRIDGE-THIRDEYE","FOUNDERGPT-EXECUTION-DELEGATION"]) assert.ok(ids.has(required), "missing " + required);
+  for (const required of ["SELFPI-BOOTREALITY","OURHARDWARESELF-COMPILER","PIPE-PORTAL-INTERCONNECTION","MODELSELF-HERMES-ADAPTER","BLOBSELF-REVERSE-OBSERVATION","SELFGRAPH-REALISELF-VALIDATOR","ALCHEMYAGENTBRIDGE-THIRDEYE","FOUNDERGPT-EXECUTION-DELEGATION","GBTSELF-ACTION-BRIDGE","GPT-SESSION-ACTION-INGRESS","GBTSELF-REVERSELF-PREFLIGHT","OURSELFD-DYNAMIC-RUNTIME-IDENTITY","GBTSELF-EXECUTION-GATE"]) assert.ok(ids.has(required), "missing " + required);
   assert.equal(graph.standing.founder_execution_delegation.status, "FOUNDER_DECLARED_FOR_THIS_WORKSTREAM");
   assert.equal(graph.standing.founder_execution_delegation.self_elevation, "FORBIDDEN");
   assert.equal(graph.standing.runtime_realization, "NOT_ESTABLISHED");
+});
+
+test("v0.3 records the live GBTSELF/OURSELFD recontact without promoting execution", () => {
+  const obs = graph.local_runtime_observation;
+  assert.equal(obs.GBTSELF_ACTION_BRIDGE.health, "PASS");
+  assert.equal(obs.OURSELFD.runtime_identity_match, true);
+  assert.deepEqual(obs.OURSELFD.capabilities, ["CREATE_LOCAL_WITNESS"]);
+  assert.equal(obs.OURSELFD.requested_capability_exposed, false);
+  assert.equal(obs.preflight.execution_permitted, false);
+  assert.equal(obs.preflight.dispatch, false);
+  assert.equal(obs.preflight.external_effect, false);
+  const gate = graph.nodes.find((node) => node.node_id === "GBTSELF-EXECUTION-GATE");
+  assert.equal(gate.standing, "BLOCKED_DEFAULT_DENY; FOUR_GATES_NOT_SATISFIED");
 });
 
 test("constitutional invariants and source references remain closed", () => {
