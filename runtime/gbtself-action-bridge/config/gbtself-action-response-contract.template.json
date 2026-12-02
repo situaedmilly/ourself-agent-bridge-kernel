@@ -1,0 +1,14 @@
+{
+  "recordType": "GBTSELF_ACTION_RESPONSE_CONTRACT",
+  "schemaVersion": 1,
+  "schemaId": null,
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [],
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "status": "TEMPLATE_ONLY_UNRESOLVED",
+  "note": "This placeholder is deliberately rejected by the production gate. Replace only with the exact response contract for the actual execution operation. The action contract must bind the SHA-256 of the exact raw artifact bytes."
+}

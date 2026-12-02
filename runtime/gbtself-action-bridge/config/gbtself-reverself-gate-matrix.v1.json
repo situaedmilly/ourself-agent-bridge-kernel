@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "matrixId": "GBTSELF_THIRD_EYE_REVERSELF_GATE_MATRIX",
+  "defaultDecision": "DENY",
+  "runtimeId": "GBTSELF_ACTION_BRIDGE",
+  "commandId": "REALIZE_ACTIONGPT",
+  "capabilityId": "REALIZE_ACTIONGPT_EXECUTION",
+  "gates": [
+    {"gateId":"EXACT_EXECUTION_CONTRACT","statusWhenMissing":"UNRESOLVED","requiredEvidence":["Exact endpoint and operationId from real configuration","Exact request and response schema bytes and SHA-256","HTTP method and authentication scheme","Managed credential reference, never a secret value","Bridge build SHA-256","Explicit effect class, target, scope and reversibility"],"promotionRule":"Every field must be present, validated, digest-bound, and tied to the current build."},
+    {"gateId":"EXECUTION_AUTHORITY","statusWhenMissing":"NOT_ESTABLISHED","requiredEvidence":["Externally governed issuer registry","Supervisor-set SHA-256 pin independent of the registry","Valid Ed25519 authorization receipt bound to runtime, command, capability and contract digest","Current governing authority explicitly permits remote execution"],"promotionRule":"A signature cannot override default DENY or remote=false. The executor cannot issue its own grant."},
+    {"gateId":"CALLABLE_EXECUTION_AGENT","statusWhenMissing":"NOT_AVAILABLE_FOR_THIS_CAPABILITY","requiredEvidence":["Live runtime exposes REALIZE_ACTIONGPT_EXECUTION","Runtime status READY and readiness EXECUTABLE","Matching reviewed contract and runtime build digests","Real callable execution path registered in the governing runtime","Single dispatch, bounded timeout, no redirects and no retries"],"promotionRule":"Health, a capability label, or a static template alone is insufficient."},
+    {"gateId":"INSTITUTIONAL_ADMISSION","statusWhenMissing":"NOT_ESTABLISHED","requiredEvidence":["Current institution manifest recontact and digest","Baseline institution, environment, launch and admission standing established","Distinct trusted institutional issuer","Signed admission bound to manifest digest, contract digest and effect-authority boundary"],"promotionRule":"Admission cannot rewrite unresolved baseline standing or bind a stale manifest."}
+  ],
+  "dispatchInvariant":{"allFourGatesMustBeTrue":true,"maxAttemptsPerInvocation":1,"followRedirects":false,"retry":false,"preflightDispatches":false,"credentialsStoredInContract":false,"externalEffectClaimRequiresObservedResponse":true}
+}

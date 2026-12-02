@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "configId": "GBTSELF_THIRD_EYE_REVERSELF_001",
+  "runtimeId": "GBTSELF_ACTION_BRIDGE",
+  "commandId": "REALIZE_ACTIONGPT",
+  "requiredCapabilityId": "REALIZE_ACTIONGPT_EXECUTION",
+  "mode": "PREFLIGHT_ONLY",
+  "defaultDecision": "DENY",
+  "maxExecutionAuthorizationLifetimeSeconds": 300,
+  "maxInstitutionalAdmissionLifetimeSeconds": 86400,
+  "requireIndependentInstitutionIssuer": true,
+  "requireActionContractBoundToBridgeBuild": true,
+  "requireAgentCapabilityReadiness": "EXECUTABLE",
+  "requireAgentCapabilityContractSha256Match": true,
+  "requireManifestSha256Binding": true,
+  "requiredManifestStanding": {
+    "institution": "ESTABLISHED",
+    "environment": "ESTABLISHED",
+    "launch": "ESTABLISHED",
+    "admission": "ESTABLISHED"
+  },
+  "paths": {
+    "actionContract": "OURSELF/identity/gbtself-action-execution-contract.v1.json",
+    "actionRequestSchema": "OURSELF/identity/gbtself-action-request-schema.v1.json",
+    "actionResponseContract": "OURSELF/identity/gbtself-action-response-contract.v1.json",
+    "executionAuthorization": "OURSELF/identity/gbtself-execution-authorization.v1.json",
+    "institutionalAdmission": "OURSELF/identity/gbtself-institutional-admission.v1.json",
+    "trustedIssuers": "OURSELF/identity/gbtself-trusted-issuers.v1.json",
+    "institutionManifest": "OURSELFECOSYSTEM/OURSELF-ECOSYSTEM-MANIFEST.json",
+    "authorityDeclaration": "OURSELF/identity/ourselfd.authority.v001.json"
+  },
+  "authorityReceiptContract": {
+    "recordType": "GBTSELF_RUNTIME_EXECUTION_AUTHORIZATION",
+    "decision": "ALLOW",
+    "signatureAlgorithm": "Ed25519",
+    "signedFields": [
+      "receiptId",
+      "issuer",
+      "keyId",
+      "commandId",
+      "runtimeId",
+      "capabilityId",
+      "actionContractSha256",
+      "issuedAt",
+      "expiresAt",
+      "decision"
+    ]
+  },
+  "institutionalReceiptContract": {
+    "recordType": "GBTSELF_INSTITUTIONAL_ADMISSION",
+    "decision": "ADMIT",
+    "effectAuthority": "CONFERRED_FOR_GBTSELF_EXECUTION",
+    "signatureAlgorithm": "Ed25519",
+    "signedFields": [
+      "admissionId",
+      "issuer",
+      "keyId",
+      "commandId",
+      "runtimeId",
+      "capabilityId",
+      "actionContractSha256",
+      "manifestSha256",
+      "environment",
+      "effectAuthority",
+      "issuedAt",
+      "expiresAt",
+      "decision"
+    ]
+  },
+  "actionContractContract": {
+    "recordType": "GBTSELF_ACTION_EXECUTION_CONTRACT",
+    "requiredFields": [
+      "recordType",
+      "schemaVersion",
+      "contractId",
+      "runtimeId",
+      "commandId",
+      "capabilityId",
+      "endpoint",
+      "method",
+      "operationId",
+      "requestSchemaSha256",
+      "responseContractSha256",
+      "bridgeBuildSha256",
+      "effectBoundary"
+    ],
+    "method": "POST",
+    "endpointMustBeExactAndNonEmpty": true,
+    "effectBoundaryMustBeExplicit": true
+  },
+  "actionSchemaArtifacts": {
+    "schemaVersion": 1,
+    "requestRecordType": "GBTSELF_ACTION_REQUEST_SCHEMA",
+    "responseRecordType": "GBTSELF_ACTION_RESPONSE_CONTRACT",
+    "requiredFields": [
+      "recordType",
+      "schemaVersion",
+      "schemaId",
+      "schema"
+    ],
+    "requireObjectSchema": true,
+    "requireAdditionalPropertiesFalse": true,
+    "requireExplicitRequiredProperties": true
+  },
+  "safety": {
+    "noSelfIssuedTrustKeys": true,
+    "noGrantFromUnsignedJson": true,
+    "noInstitutionalPromotionFromManifestAlone": true,
+    "noCapabilityFromHealthReachabilityAlone": true,
+    "noDispatchFromPreflight": true,
+    "externalEffect": false
+  }
+}

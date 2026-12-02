@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/gbtself-execution-authorization.v1.json",
+  "title": "GBTSELF runtime-bound execution authorization receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordType",
+    "schemaVersion",
+    "receiptId",
+    "issuer",
+    "keyId",
+    "commandId",
+    "runtimeId",
+    "capabilityId",
+    "actionContractSha256",
+    "issuedAt",
+    "expiresAt",
+    "decision",
+    "signature"
+  ],
+  "properties": {
+    "recordType": {
+      "const": "GBTSELF_RUNTIME_EXECUTION_AUTHORIZATION"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "receiptId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "issuer": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "keyId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "commandId": {
+      "const": "REALIZE_ACTIONGPT"
+    },
+    "runtimeId": {
+      "const": "GBTSELF_ACTION_BRIDGE"
+    },
+    "capabilityId": {
+      "const": "REALIZE_ACTIONGPT_EXECUTION"
+    },
+    "actionContractSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "issuedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "const": "ALLOW"
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]+$"
+    }
+  },
+  "description": "The signature covers the canonical JSON of the entire record excluding only the signature property. The issuer must be independently pinned and authorized for the exact runtime, command and capability. Maximum validity window: 300 seconds."
+}

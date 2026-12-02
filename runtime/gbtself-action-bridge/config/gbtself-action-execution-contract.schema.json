@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ourself.invalid/schemas/gbtself-action-execution-contract.v1.json",
+  "title": "GBTSELF exact Action execution contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "recordType",
+    "schemaVersion",
+    "contractId",
+    "runtimeId",
+    "commandId",
+    "capabilityId",
+    "endpoint",
+    "method",
+    "operationId",
+    "requestSchemaSha256",
+    "responseContractSha256",
+    "bridgeBuildSha256",
+    "effectBoundary"
+  ],
+  "properties": {
+    "recordType": {
+      "const": "GBTSELF_ACTION_EXECUTION_CONTRACT"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "contractId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "runtimeId": {
+      "const": "GBTSELF_ACTION_BRIDGE"
+    },
+    "commandId": {
+      "const": "REALIZE_ACTIONGPT"
+    },
+    "capabilityId": {
+      "const": "REALIZE_ACTIONGPT_EXECUTION"
+    },
+    "endpoint": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "method": {
+      "const": "POST"
+    },
+    "operationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{2,127}$"
+    },
+    "requestSchemaSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "responseContractSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "bridgeBuildSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "effectBoundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "class",
+        "target",
+        "scope",
+        "reversible"
+      ],
+      "properties": {
+        "class": {
+          "enum": [
+            "LOCAL_MUTATION",
+            "EXTERNAL_MUTATION"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reversible": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
