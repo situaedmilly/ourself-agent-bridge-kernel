@@ -1,4 +1,4 @@
-# AGENTBRIDGE SELFGRAPH v0.1
+# AGENTBRIDGE SELFGRAPH v0.2
 
 This is the explicit AGENTBRIDGE realization graph for the OURSELF ecosystem.
 
@@ -86,7 +86,7 @@ The graph binds exact file content through:
 repository + ref + commit SHA + blob SHA
 ```
 
-The companion file `AGENTBRIDGE-SOURCE-MANIFEST.v0.1.tsv` contains those bindings.
+The companion file `AGENTBRIDGE-SOURCE-MANIFEST.v0.2.tsv` contains those bindings.
 
 Directly inspected AgentBridge-relevant jurisdictions are:
 
@@ -131,3 +131,23 @@ RUNTIME REALIZATION = NOT_ESTABLISHED
 ```
 
 The graph cannot promote itself to runtime reality, grant authority, or manufacture a receipt.
+
+## v0.2 — SELFPI / OURHARDWARESELFS / THIRDEYE integration
+
+The graph extends the original cross-repository AgentBridge map with the November 30 SELFPI microSD boot-reality capture, the hardware compiler/registry, symmetrical PIPE/PORTAL contract, current OURSELFD and terminal bridge source, MODELSELF/Hermes adapter, BLOBSELF reverse observation, and REALISELF validator.
+
+The synchronized perspectives are: (1) causal/action flow, (2) physical-to-runtime boot flow, (3) source/evidence provenance, (4) authority/admission boundaries, and (5) THIRDEYE cross-plane reconciliation. A node's standing is local to its evidence class, not a universal lifecycle state.
+
+FounderGPT execution delegation is recorded as bounded doctrine: autonomous implementation, repository analysis, tests, local validation, and evidence reconciliation continue without routine approval prompts. It does not self-elevate, bypass tool permission, or claim host effect without actual execution and readback.
+
+The latest SELFPI repository state records boot partition/media capture while privileged rootfs read and device installation remain pending/unreachable. Those states are preserved rather than converted into a launch-success claim.
+
+
+## Local conformance
+
+Run the focused, dependency-free graph conformance suite on the execution seat:
+
+```sh
+node --test specifications/selfgraph-agentbridge/tests/agentbridge-selfgraph.test.mjs
+node runtime/agentbridge-selfgraph.mjs
+```
