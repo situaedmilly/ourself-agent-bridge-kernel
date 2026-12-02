@@ -1,0 +1,74 @@
+{
+  "receipt_version": "0.3.0",
+  "receipt_type": "AGENTBRIDGE_SELFGRAPH_V0.3_PUBLICATION_AND_RUNTIME_RECONTACT",
+  "observed_at": "2026-12-02T23:24:35+00:00",
+  "repository": "situaedmilly/ourself-agent-bridge-kernel",
+  "branch": "feat/gbtself-runtime-selfgraph-v0.1",
+  "base_main": "64bbcf410128dcf9488a1482c3369ded150db9df",
+  "source_commit": "45d7dbd5faf953ae441d0e4d583a7c9397b3dae4",
+  "graph_commit": "d7b3817ce46af3fd8401e85582e2f498cf3fe87c",
+  "source_pin_repair_commit": "d81f7b95efad7c18a38328948a22e0153925299c",
+  "inventory": {
+    "manifest_bindings": 100,
+    "graph_nodes": 51,
+    "graph_edges": 53,
+    "external_repo_blob_recontacts": "26/26 MATCH",
+    "same_repository_blob_recontacts": "74/74 MATCH",
+    "main_ref_blob_recontacts": "48/48 MATCH",
+    "GBTSELF_feature_commit_blob_recontacts": "26/26 MATCH",
+    "source_rows_unresolved": 0,
+    "edges_unresolved": 0,
+    "malformed_source_rows": 0,
+    "duplicate_source_ids": 0,
+    "stale_branch_address_repairs": 3
+  },
+  "local_tests": {
+    "selfgraph": "8/8 PASS",
+    "gbtself_preflight_and_reverself": "15/15 PASS",
+    "runtime_manifest_reader": "PASS",
+    "git_diff_check": "PASS",
+    "secret_pattern_scan": "PASS"
+  },
+  "live_local_recontact": {
+    "host": "OURSELFMAC.local",
+    "GBTSELF_ACTION_BRIDGE": {
+      "status": "LISTENING",
+      "host": "127.0.0.1",
+      "port": 49321,
+      "health": "PASS"
+    },
+    "OURSELFD": {
+      "status": "READY",
+      "host": "127.0.0.1",
+      "port": 49376,
+      "runtime_identity": "PID/PORT/HOST/INSTANCE_ID/BOOT_ID MATCH",
+      "capabilities": [
+        "CREATE_LOCAL_WITNESS"
+      ]
+    },
+    "remote_execution_capability": "REALIZE_ACTIONGPT_EXECUTION NOT EXPOSED",
+    "preflight": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+    "dispatch": false,
+    "external_effect": false
+  },
+  "execution_boundary": {
+    "founder_delegation": "PERSISTED AND APPLIED TO ROUTINE REPOSITORY/LOCAL TEST/READBACK WORK",
+    "github_actions_used": false,
+    "unified_agentbridge_runtime_realization": "NOT_ESTABLISHED",
+    "graph_authority_grant": "FORBIDDEN"
+  },
+  "artifact_sha256": {
+    "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json": "1d91eca1aead6500bff2da38f328ab0bc114a9555bf69c77be1b2afd84573da8",
+    "specifications/selfgraph-agentbridge/AGENTBRIDGE-SOURCE-MANIFEST.v0.3.tsv": "396a59cd9839b31bf24239f0af3b7b61e4eb4c126a90d5e441abb05e8a91989b",
+    "specifications/selfgraph-agentbridge/README.md": "e1897320462b68103ad1c9957adc09514f4c4641c96898e3ded3ce3ef1705832",
+    "specifications/selfgraph-agentbridge/tests/agentbridge-selfgraph.test.mjs": "62abd4a2e47d49d60cdb22f9894a022760d24644fef3c06d4ec7b23d40a4bd45",
+    "runtime/agentbridge-selfgraph.mjs": "3209d37bee75de0c2d12c3ccdd8624972778bbd99b6bfac0e20edac4d31ff7aa",
+    "runtime/gbtself-action-bridge/src/server.mjs": "0d8c0ec06181c7b9d0ee278998bb6c635899c5b9ffb8ef011ea4e8ec2820f4a7",
+    "runtime/gbtself-action-bridge/src/preflight.mjs": "e477942c1bb6e22b74d7367c4beca93357da5776253b5254e1e1842263e5c9f4",
+    "runtime/gbtself-action-bridge/src/reverself.mjs": "09794e74998c26ea242eacbee175fd9187675f3ff5118afa416de3aade111418",
+    "runtime/gbtself-action-bridge/test/preflight.test.mjs": "449ba3ff4b4fe31c28f20c0512181d416301681c51dace5a2d08579b17ce0d39",
+    "runtime/gbtself-action-bridge/test/reverself.test.mjs": "ecb815706ecca093bc85685a79d1deeec3fbb87e027268b2483af2642d965be0",
+    "runtime/gbtself-action-bridge/evidence/OURSELFD-DYNAMIC-HEALTH-RECONTACT-20261202.json": "80bf497fe68da8cb035a04c57bab92b58bbf5c52685eb4bdd10d08d8a4adb611",
+    "evidence/agentbridge-selfgraph-external-source-recontact-20261202.json": "b415d8de33cbe2a5f06f39209214129156daab6e362a4b68a259dd691f7a193f"
+  }
+}
