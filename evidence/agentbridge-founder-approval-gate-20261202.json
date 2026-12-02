@@ -1,0 +1,63 @@
+{
+  "schema_version":"ourself.agentbridge.founder-approval-gate.v0.1",
+  "observed_at":"2026-12-02T23:28:51.074Z",
+  "repository":"situaedmilly/ourself-agent-bridge-kernel",
+  "graph_version":"AGENTBRIDGE-SELFGRAPH-v0.3.0",
+  "main_recontact_commit":"6eefe41d9effbddf384a921bded0817c5ae2f6b7",
+  "founder_execution_delegation":{
+    "status":"PERSISTED",
+    "artifact":"specifications/selfgraph-agentbridge/FOUNDERGPT-EXECUTION-DELEGATION-v0.1.md",
+    "routine_execution":"AUTHORIZED_AND_ALREADY_APPLIED",
+    "repeat_founder_prompt":"NOT_REQUIRED"
+  },
+  "live_local_recontact":{
+    "execution_seat":"OURSELFMAC.local",
+    "GBTSELF_ACTION_BRIDGE":{"host":"127.0.0.1","port":49321,"health":"HTTP_200"},
+    "OURSELFD":{"host":"127.0.0.1","port":49376,"status":"READY","runtime_identity":"PID_PORT_HOST_INSTANCE_BOOT_MATCHED"},
+    "capabilities":["CREATE_LOCAL_WITNESS"],
+    "requested_capability":"REALIZE_ACTIONGPT_EXECUTION",
+    "requested_capability_exposed":false
+  },
+  "preflight":{
+    "execution_permitted":false,
+    "action_contract":{"status":"NOT_FOUND","sha256":null},
+    "remote_authority":{"status":"NOT_ESTABLISHED","remote_execution_allowed":false},
+    "trusted_issuer_registry":{"status":"MISSING_OR_INVALID_FOR_REQUIRED_ADMISSION","independent_pin":false},
+    "institutional_standing":{"status":"NOT_ESTABLISHED","admission_receipt_verified":false},
+    "custom_gpt_invocation_correlation":"NOT_ESTABLISHED",
+    "reasons":[
+      "customGptInvocationNotCorrelatedToOriginReceipt",
+      "actionExecutionContractUnresolved",
+      "trustedIssuerRegistryMissingOrInvalid",
+      "executionAuthorityNotEstablishedForThisRuntime",
+      "remoteExecutionNotGrantedByCurrentAuthority",
+      "callableOURSELFExecutionAgentNotExposedForRequestedCapability",
+      "institutionalManifestStandingNotEstablished",
+      "institutionalAdmissionReceiptNotVerified",
+      "institutionalStandingUnresolved"
+    ]
+  },
+  "local_authority_evidence":{
+    "authority_file_sha256":"50c5d3f9922de2a40473dac7e959b80c61b28caf0ef6a5051493c430f521505d",
+    "authority_manifest_sha256":"4ab1ac69df36ddd9855b7fcc0bd04f6f0a3b4f9c7022fce58b1c8448fdf381b4",
+    "issuer_registry_sha256":"f1d05690aa0d69371086b3d2ffe16c16e6f8434ee3d48d6412bc794707191854",
+    "existing_authority":"remote=false; arbitrary=false; network_polling=false; system_mutation=false; default=DENY",
+    "issuer_private_public_match":"FALSE",
+    "issuer_classification":"RUNTIME_EPHEMERAL_INSTITUTIONAL_BOUND",
+    "issuer_scope":"CREATE_LOCAL_WITNESS; one runtime instance; one subject",
+    "private_key_material_disclosed":false
+  },
+  "approval_boundary":{
+    "type":"TRUST_ROOT_AND_INSTITUTIONAL_ADMISSION",
+    "not_a_routine_engineering_blocker":true,
+    "required_to_continue_remote_actuation":"A new bounded OURSELFD authority version and independently pinned GPTSELF issuer/admission evidence for REALIZE_ACTIONGPT_EXECUTION; do not self-sign or self-admit this gate.",
+    "separate_ui_boundary":"The saved Custom GPT Action still references the .cloud PipePortal hostname; the canonical GBTSELF Action endpoint is .online. This seat has no GPT-editor mutation tool, and .cloud must not be rerouted across its trust boundary."
+  },
+  "execution":{
+    "action_dispatched":false,
+    "external_effect":false,
+    "local_witness_actuation":false,
+    "reason":"The only local issuer private key candidate does not match the live issuer registry; the authority root remains default-deny. No key rotation or authority mutation was performed."
+  },
+  "constitutional_result":"FOUNDERGPT routine execution authority is honored. It does not manufacture a cryptographic issuer, override the local OURSELFD authority artifact, or substitute GPTSELF for the independent institutional custodian."
+}
