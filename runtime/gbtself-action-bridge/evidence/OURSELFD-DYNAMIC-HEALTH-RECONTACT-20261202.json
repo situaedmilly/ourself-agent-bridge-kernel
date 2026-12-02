@@ -1,6 +1,6 @@
 {
   "schema_version": "ourself.gbtself.dynamic-ourselfd-recontact.v0.1",
-  "observed_at": "2026-12-02T23:20:02+00:00",
+  "observed_at": "2026-12-02T23:21:00+00:00",
   "service": {
     "id": "GBTSELF_ACTION_BRIDGE",
     "host": "127.0.0.1",
@@ -105,7 +105,8 @@
       "src/reverself.mjs": "09794e74998c26ea242eacbee175fd9187675f3ff5118afa416de3aade111418",
       "config/gbtself-reverself-gate-matrix.v1.json": "cfa055b7a15a15b4375f064bb15cc2e4040e189298e62479d6a3a9a5fc2498d9"
     },
-    "launchd_plist_sha256": "f748b8115ce89a6b0bf1b9a8743cea9d29ded742932d3061a3d82cfe7d7bdfd8"
+    "launchd_plist_sha256": "f748b8115ce89a6b0bf1b9a8743cea9d29ded742932d3061a3d82cfe7d7bdfd8",
+    "repository_runtime_contract_sha256": "2b706987b5c333ea9511b77fd96405249527b06bf1bfff5871a92250d83454b8"
   },
   "rollback": {
     "original_source_backups": "/Users/millysituated/OURSELF/evidence/GBTSELF-DYNAMIC-OURSELFD-20261202",
