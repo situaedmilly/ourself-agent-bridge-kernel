@@ -13,10 +13,10 @@ const stable = (value) => {
 const deny = (code, checks) => ({ decision: "DENY", code, checks, evaluated_at: new Date().toISOString() });
 
 export class MetamoatPolicyEngine {
-  constructor({ registry, verifyAuthorityDecision, resolvePolicy, consumeNonce, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
+  constructor({ registry, verifyIdentityBinding, verifyAuthorityDecision, resolvePolicy, consumeNonce, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
-    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
+    this.verifyIdentityBinding = verifyIdentityBinding || (async () => false);\n    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
     this.resolvePolicy = resolvePolicy || (async () => null);
     this.consumeNonce = consumeNonce || (async () => false);
     this.clock = clock;
@@ -27,7 +27,7 @@ export class MetamoatPolicyEngine {
     const checks = [];
     const pass = (name) => checks.push({ moat: name, result: "PASS" });
     const fail = (name, code) => checks.push({ moat: name, result: "DENY", code });
-    if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);
+    if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);\n    if (!request.target || typeof request.target.ref !== "string" || !request.target.ref) {\n      fail("TARGET", "TARGET_REFERENCE_REQUIRED");\n      return deny("TARGET_REFERENCE_REQUIRED", checks);\n    }
 
     const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision","actuator_id"];
     for (const key of required) {
@@ -61,11 +61,11 @@ export class MetamoatPolicyEngine {
     if (decision.decision !== "ADMIT" || decision.client_id !== request.client_id ||
         decision.principal_id !== request.principal_id || decision.capability_id !== request.capability_id ||
         decision.operation_id !== request.operation_id || decision.target_ref !== request.target.ref ||
-        decision.audience !== request.runtime_id || decision.request_id !== request.request_id) {
+        decision.audience !== request.runtime_id || decision.request_id !== request.request_id ||\n        typeof decision.jti !== "string" || !decision.jti) {
       fail("AUTHORITY", "OSOS_DECISION_SCOPE_MISMATCH");
       return deny("OSOS_DECISION_SCOPE_MISMATCH", checks);
     }
-    pass("AUTHORITY_SCOPE");
+    pass("AUTHORITY_SCOPE");\n    const decisionIssued = Date.parse(decision.issued_at);\n    const decisionNotBefore = decision.not_before ? Date.parse(decision.not_before) : decisionIssued;\n    const decisionExpires = Date.parse(decision.expires_at);\n    if (!Number.isFinite(decisionIssued) || !Number.isFinite(decisionNotBefore) || !Number.isFinite(decisionExpires) ||\n        decisionNotBefore > this.clock() + this.maxClockSkewMs || decisionExpires <= this.clock() ||\n        decisionExpires <= decisionIssued || decisionExpires - decisionIssued > 5 * 60_000) {\n      fail("AUTHORITY", "OSOS_DECISION_TIME_INVALID");\n      return deny("OSOS_DECISION_TIME_INVALID", checks);\n    }\n    pass("AUTHORITY_TIME");
 
     let policy;
     try {
