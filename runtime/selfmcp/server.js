@@ -148,7 +148,7 @@ export function createSELFMCPServer({
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   };
 
-  const handleMessage = async (message, session, res) => {
+  const handleMessage = async (message, session, res, client = null) => {
     if (!isRequest(message)) {
       if (message?.jsonrpc === "2.0" && typeof message.method === "string" && message.method.startsWith("notifications/")) {
         if (message.method === "notifications/initialized") session.initialized = true;
@@ -166,7 +166,7 @@ export function createSELFMCPServer({
       const requested = params.protocolVersion;
       const protocolVersion = requested === PROTOCOL_VERSION ? requested : PROTOCOL_VERSION;
       const clientInfo = params.clientInfo && typeof params.clientInfo === "object" ? params.clientInfo : {};
-      const fresh = createSession(arguments[1].client, protocolVersion);
+      const fresh = createSession(client, protocolVersion);
       return json(res, 200, rpcResult(id, {
         protocolVersion,
         capabilities: { tools: { listChanged: false } },
@@ -249,12 +249,12 @@ export function createSELFMCPServer({
       if (message.method === "initialize") {
         if (req.headers["mcp-session-id"]) return json(res, 400, rpcError(message.id, -32600, "Initialize must not include a session"));
         const wrapper = { client, initialized: false };
-        return await handleMessage(message, wrapper, res);
+        return await handleMessage(message, wrapper, res, client);
       }
 
       const session = authorizedSession(req, client);
       if (!session) return json(res, 404, rpcError(message.id, -32001, "Session not found or not bound to authenticated client"));
-      return await handleMessage(message, { ...session, client }, res);
+      return await handleMessage(message, session, res, client);
     } catch (error) {
       const status = error.message === "REQUEST_TOO_LARGE" ? 413 :
         error.message === "JSON_INVALID" ? 400 : 500;
