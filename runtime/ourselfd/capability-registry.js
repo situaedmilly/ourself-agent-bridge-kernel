@@ -32,8 +32,10 @@ export class CapabilityRegistry {
       }
       const override = this.overrides[id] || {};
       const mode = override.mode || capability.default_mode;
-      if (!["DISABLED", "LOCAL_ONLY", "REMOTE_WITH_ADMISSION"].includes(mode)) {
-        throw new Error(`CAPABILITY_MODE_INVALID:${id}`);
+      const modeRank = { DISABLED: 0, LOCAL_ONLY: 1, REMOTE_WITH_ADMISSION: 2 };
+      if (!(mode in modeRank) || !(capability.default_mode in modeRank) ||
+          modeRank[mode] > modeRank[capability.default_mode]) {
+        throw new Error(`CAPABILITY_MODE_EXCEEDS_DEFAULT_CEILING:${id}`);
       }
       capability.runtime = {
         mode,
@@ -61,8 +63,11 @@ export class CapabilityRegistry {
     if (!this.definition) throw new Error("CAPABILITY_REGISTRY_NOT_LOADED");
     const capability = this.definition.capabilities[capabilityId];
     if (!capability) throw new Error("CAPABILITY_NOT_FOUND");
-    capability.runtime.available = Boolean(available);
-    capability.runtime.state = available ? "AVAILABLE" : "CONFIGURED";
+    if (available === true && capability.runtime.mode === "DISABLED") {
+      throw new Error("DISABLED_CAPABILITY_CANNOT_BE_AVAILABLE");
+    }
+    capability.runtime.available = available === true;
+    capability.runtime.state = available === true ? "AVAILABLE" : "CONFIGURED";
     return this.get(capabilityId);
   }
 
