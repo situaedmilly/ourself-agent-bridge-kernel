@@ -50,11 +50,11 @@ The evaluator requires injected dependencies for:
 - trusted policy resolution (`resolvePolicy`), including principal-specific scope, execution mode, effect observer, receipt sink, and recovery plan;
 - atomic nonce consumption (`consumeNonce`) backed by a durable shared replay ledger.
 
-Missing dependencies fail closed. Caller-supplied `scope` is ignored; effective roots, executable allowlists, destinations, services, effect observer, receipt sink, and recovery plan come from the trusted policy resolver.
+Missing dependencies fail closed. Caller-supplied `scope` is ignored; effective roots, executable allowlists, destinations, services, effect observer, receipt sink, and recovery plan come from the trusted policy resolver. The policy resolver cannot elevate a capability above its registry mode ceiling, and a capability declared `DISABLED` cannot be made available through the runtime availability setter.
 
 Checks implemented:
 1. **Identity moat:** exact client, principal, runtime, host, and session binding; server-verified identity marker.
-2. **Authority moat:** injected OSOS verifier plus exact decision binding to request, client, principal, capability, operation, target reference, and audience.
+2. **Authority moat:** injected OSOS verifier plus exact decision binding to request, client, principal, capability, operation, target reference, complete target digest, parameter digest, runtime, host, and audience.
 3. **Capability moat:** registry membership, operation membership, configured mode, and adapter availability.
 4. **Target moat:** target-specific validation; canonical filesystem resolution.
 5. **Scope moat:** trusted policy roots, symlink escape denial by default, executable/argv allowlist, network destination/protocol allowlist, and service allowlist.
@@ -73,11 +73,18 @@ The engine returns an admission evaluation only. It does not transition a reques
 
 A transition cannot skip a state and requires a non-empty evidence object. Each transition records a digest of its evidence. The lifecycle helper is a primitive for the broker stage; it is not yet wired into the existing OURSELFd daemon or GBTSELF dispatch route.
 
+## Security hardening applied during review
+
+- Registry overrides are monotonic: they may narrow a declared mode but cannot promote `DISABLED` to `LOCAL_ONLY` or promote `LOCAL_ONLY` to `REMOTE_WITH_ADMISSION`.
+- Runtime availability cannot be set true for a `DISABLED` capability.
+- The OSOS decision must bind the complete target digest and exact parameters digest, in addition to the target reference, request, principal, client, runtime, host, capability, operation, and audience.
+- Regression tests were added for mode-ceiling bypass, disabled-capability availability, and target/parameter substitution. They remain authored and unexecuted.
+
 ## Explicit limitations
 
 - The OSOS verifier is an injected boundary, not a connected OSOS signing service. No OSOS key or authority has been created.
 - The policy resolver is injected; no institutional policy database or principal registry is connected.
-- The nonce consumer must be backed by an atomic durable ledger. The engine fails closed when it is absent; this repository candidate does not supply the distributed ledger.
+- The nonce consumer must be backed by an atomic durable ledger. The engine fails closed when it is absent; this repository candidate does not supply the distributed ledger. The OURSELF-DATABASE-ESTATE already defines a hash-linked append-only transition journal, nonce uniqueness, preimage binding, and recontact lifecycle, but its own contract states that no production persistent journal or nonce registry is admitted. That normative contract is a target for a future adapter, not evidence of a connected ledger.
 - Filesystem checks at policy-evaluation time do not eliminate time-of-check/time-of-use races. Filesystem actuators must revalidate using descriptor-relative/no-follow operations at dispatch.
 - No actuator adapters beyond the existing separate local witness implementation are connected here.
 - No dispatch, durable receipt, recovery executor, or independent recontact path is added.
