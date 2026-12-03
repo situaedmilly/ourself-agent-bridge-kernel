@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { inspectRuntime, checkBridge, researchAppleDocs } from './local-bridge.mjs';
 import { observePreflightDependencies } from './preflight.mjs';
 
 const HOST = '127.0.0.1';
@@ -110,14 +111,131 @@ const server = http.createServer(async (req, res) => {
       externalEffect: false
     });
   }
+
+  if (req.method === 'GET' && url.pathname === '/openapi.local-bridge.yaml') {
+    try {
+      const schema = fs.readFileSync(path.join(ROOT, 'openapi.local-bridge.yaml'));
+      res.writeHead(200, {
+        'content-type': 'application/yaml; charset=utf-8',
+        'cache-control': 'no-store',
+        'content-length': schema.length,
+        'x-content-type-options': 'nosniff'
+      });
+      return res.end(schema);
+    } catch {
+      return send(res, 503, { error: 'LOCAL_BRIDGE_SCHEMA_UNAVAILABLE' });
+    }
+  }
   if (!['GET', 'POST'].includes(req.method) ||
-      !['/v1/reality', '/reality', '/REALIZE/ACTIONGPT'].includes(url.pathname)) {
+      !['/v1/reality', '/reality', '/REALIZE/ACTIONGPT', '/v1/inspect', '/v1/check', '/v1/research'].includes(url.pathname)) {
     return send(res, 404, { error: 'ROUTE_NOT_FOUND', service: 'GBTSELF_ACTION_BRIDGE' });
   }
   if (!rateAllowed()) return send(res, 429, { error: 'RATE_LIMITED', retryAfterSeconds: 60 });
   if (!authorized(req)) {
     audit({ route: url.pathname, method: req.method, result: 'UNAUTHORIZED' });
     return send(res, 401, { error: 'UNAUTHORIZED', authentication: 'BEARER_REQUIRED' });
+  }
+
+
+  if (req.method === 'GET' && url.pathname === '/v1/inspect') {
+    const inspection = await inspectRuntime();
+    const receipt = audit({
+      route: url.pathname,
+      method: req.method,
+      result: 'RUNTIME_INSPECTION',
+      observedServiceCount: inspection.summary.observedServices,
+      reachableServiceCount: inspection.summary.reachableServices
+    });
+    return send(res, 200, {
+      ...inspection,
+      originReceipt: {
+        requestId: receipt.requestId,
+        occurredAt: receipt.occurredAt,
+        persisted: receipt.persisted
+      }
+    });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/v1/check') {
+    let body;
+    try { body = await readJson(req); }
+    catch (error) {
+      audit({ route: url.pathname, method: req.method, result: 'INVALID_REQUEST' });
+      return send(res, error.status || 400, { error: error.message || 'INVALID_REQUEST', externalEffect: false });
+    }
+    if (body.mode !== 'preflight' || Object.keys(body).some(key => key !== 'mode')) {
+      audit({ route: url.pathname, method: req.method, result: 'REQUEST_OUT_OF_CONTRACT' });
+      return send(res, 400, { error: 'REQUEST_OUT_OF_CONTRACT', required: { mode: 'preflight' }, dispatch: false, externalEffect: false });
+    }
+    const check = await checkBridge({
+      observeDependencies: () => observePreflightDependencies({
+        authorityPath: AUTHORITY_PATH,
+        institutionPath: INSTITUTION_PATH,
+        actionWitnessPath: ACTION_WITNESS_PATH,
+        agentHealthUrl: OURSELFD_HEALTH_URL,
+        agentRuntimeFile: OURSELFD_RUNTIME_FILE
+      })
+    });
+    const receipt = audit({
+      route: url.pathname,
+      method: req.method,
+      result: check.status,
+      executionEligible: check.executionEligible,
+      dispatch: false
+    });
+    return send(res, 200, {
+      ...check,
+      originReceipt: {
+        requestId: receipt.requestId,
+        occurredAt: receipt.occurredAt,
+        persisted: receipt.persisted
+      }
+    });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/v1/research') {
+    let body;
+    try { body = await readJson(req); }
+    catch (error) {
+      audit({ route: url.pathname, method: req.method, result: 'INVALID_REQUEST' });
+      return send(res, error.status || 400, { error: error.message || 'INVALID_REQUEST', externalEffect: false });
+    }
+    if (Object.keys(body).some(key => !['query', 'type'].includes(key))) {
+      audit({ route: url.pathname, method: req.method, result: 'REQUEST_OUT_OF_CONTRACT' });
+      return send(res, 400, { error: 'REQUEST_OUT_OF_CONTRACT', allowedProperties: ['query', 'type'], externalEffect: false });
+    }
+    try {
+      const research = await researchAppleDocs({query: body.query, type: body.type || 'documentation' });
+      const receipt = audit({
+        route: url.pathname,
+        method: req.method,
+        result: 'APPLE_DOCS_RESEARCH',
+        querySha256: crypto.createHash('sha256').update(research.query).digest('hex'),
+        source: research.source,
+        package: research.package
+      });
+      return send(res, 200, {
+        ...research,
+        originReceipt: {
+          requestId: receipt.requestId,
+          occurredAt: receipt.occurredAt,
+          persisted: receipt.persisted
+        }
+      });
+    } catch (error) {
+      const status = Number.isInteger(error.status) && error.status >= 400 && error.status <= 599 ? error.status : 502;
+      audit({
+        route: url.pathname,
+        method: req.method,
+        result: 'APPLE_DOCS_RESEARCH_FAILED',
+        errorCode: typeof error.message === 'string' ? error.message.slice(0, 96) : 'RESEARCH_FAILED'
+      });
+      return send(res, status, {
+        error: status === 400 ? 'INVALID_RESEARCH_REQUEST' : 'APPLE_DOCS_MCP_UNAVAILABLE',
+        code: typeof error.message === 'string' ? error.message.slice(0, 96) : 'RESEARCH_FAILED',
+        externalEffect: false
+      });
+    }
   }
 
   if (req.method === 'GET' && ['/v1/reality', '/reality'].includes(url.pathname)) {
@@ -249,7 +367,7 @@ server.listen(PORT, HOST, () => {
     event: 'GBTSELF_ACTION_BRIDGE_LISTENING',
     host: HOST,
     port: PORT,
-    routes: ['GET /health', 'GET /v1/reality (bearer)', 'GET /reality (bearer diagnostic alias)', 'POST /REALIZE/ACTIONGPT (bearer, preflight only)'],
+    routes: ['GET /health', 'GET /openapi.local-bridge.yaml (public schema)', 'GET /v1/inspect (bearer, read-only)', 'POST /v1/check (bearer, preflight only)', 'POST /v1/research (bearer, Apple Docs MCP)', 'GET /v1/reality (bearer)', 'GET /reality (bearer diagnostic alias)', 'POST /REALIZE/ACTIONGPT (bearer, preflight only)'],
     upstream: PIPEPORTAL_BASE,
     externalEffect: false
   }));

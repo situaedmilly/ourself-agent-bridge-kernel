@@ -1,0 +1,171 @@
+{
+  "schema": {
+    "path": "openapi.local-bridge.yaml",
+    "publicUrl": "https://gbtself.getsituated.online/openapi.local-bridge.yaml",
+    "publicHttp": 200,
+    "yamlParse": "PASS",
+    "operations": [
+      "inspectOurselfRuntime",
+      "checkGptselfBridgePreflight",
+      "researchAppleDeveloperDocumentation"
+    ]
+  },
+  "operation": "SELF\u03a4ELLIGENCE Local Bridge / GPTSELF-to-OURSELF control surface",
+  "observedAt": "2026-12-03T21:36:42.015127+00:00",
+  "host": "OURSELFMAC.local",
+  "runtime": {
+    "launchAgent": "com.ourself.gbtself.action-bridge",
+    "pid": 65012,
+    "bind": "127.0.0.1",
+    "port": 49321,
+    "publicOrigin": "https://gbtself.getsituated.online",
+    "tunnel": "AETHERBRIDGE",
+    "tunnelMutationPerformed": false
+  },
+  "operations": {
+    "inspect": {
+      "method": "GET",
+      "path": "/v1/inspect",
+      "localHttp": 200,
+      "publicCloudflareHttp": 200,
+      "authRequired": true,
+      "fixedLoopbackTargets": [
+        "127.0.0.1:49320/healthz",
+        "127.0.0.1:49321/health",
+        "127.0.0.1:3002/health",
+        "127.0.0.1:49322/health",
+        "127.0.0.1:49400/health"
+      ],
+      "observedReachable": 4,
+      "observedUnavailable": [
+        "METAPISELF"
+      ]
+    },
+    "check": {
+      "method": "POST",
+      "path": "/v1/check",
+      "localHttp": 200,
+      "publicCloudflareHttp": 200,
+      "result": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+      "dispatch": false,
+      "externalEffect": false
+    },
+    "research": {
+      "method": "POST",
+      "path": "/v1/research",
+      "localHttp": 200,
+      "publicCloudflareHttp": 200,
+      "mcp": "@kimsungwhee/apple-docs-mcp@1.0.26",
+      "transport": "stdio MCP client",
+      "testedSearchQuery": "UIViewController",
+      "searchToolResult": "ZERO_RESULTS_RETURNED_BY_MCP",
+      "externalEffect": false
+    }
+  },
+  "tests": {
+    "nodeTestCount": 20,
+    "passed": 20,
+    "failed": 0,
+    "nodeSyntax": "PASS",
+    "openapiYaml": "PASS",
+    "localIntegration": "PASS",
+    "publicCloudflareIntegration": "PASS"
+  },
+  "originReceipts": [
+    {
+      "requestId": "5941ed0e-85b2-46e1-b844-94f57c54d2da",
+      "occurredAt": "2026-12-03T21:35:06.615Z",
+      "route": "/v1/inspect",
+      "method": "GET",
+      "result": "RUNTIME_INSPECTION",
+      "externalEffect": false
+    },
+    {
+      "requestId": "bb9d6059-64a4-46e9-a79a-34ef1508bcc3",
+      "occurredAt": "2026-12-03T21:35:06.629Z",
+      "route": "/v1/check",
+      "method": "POST",
+      "result": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+      "dispatch": false,
+      "externalEffect": false,
+      "executionEligible": false
+    },
+    {
+      "requestId": "63aef258-84ad-4621-80c6-aa845fccda71",
+      "occurredAt": "2026-12-03T21:35:09.911Z",
+      "route": "/v1/research",
+      "method": "POST",
+      "result": "APPLE_DOCS_RESEARCH",
+      "externalEffect": false,
+      "querySha256": "9e02e968987ac3193d077b214d796f28b469494f0bf617e59249a32e216f2966",
+      "source": "LOCAL_APPLE_DOCS_MCP",
+      "package": "@kimsungwhee/apple-docs-mcp@1.0.26"
+    },
+    {
+      "requestId": "1bb308b4-c9dd-4fb8-bf83-a588543575eb",
+      "occurredAt": "2026-12-03T21:35:28.981Z",
+      "route": "/v1/inspect",
+      "method": "GET",
+      "result": "RUNTIME_INSPECTION",
+      "externalEffect": false
+    },
+    {
+      "requestId": "63ce34de-4abf-4e56-b222-3c75be74eafd",
+      "occurredAt": "2026-12-03T21:35:29.157Z",
+      "route": "/v1/check",
+      "method": "POST",
+      "result": "BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+      "dispatch": false,
+      "externalEffect": false,
+      "executionEligible": false
+    },
+    {
+      "requestId": "fdd9fca8-c421-4067-878f-588330e36a0e",
+      "occurredAt": "2026-12-03T21:35:32.550Z",
+      "route": "/v1/research",
+      "method": "POST",
+      "result": "APPLE_DOCS_RESEARCH",
+      "externalEffect": false,
+      "querySha256": "9e02e968987ac3193d077b214d796f28b469494f0bf617e59249a32e216f2966",
+      "source": "LOCAL_APPLE_DOCS_MCP",
+      "package": "@kimsungwhee/apple-docs-mcp@1.0.26"
+    },
+    {
+      "requestId": "61d7cfb3-51a7-41b5-a34f-8c195ba68f81",
+      "occurredAt": "2026-12-03T21:36:21.688Z",
+      "route": "/v1/research",
+      "method": "POST",
+      "result": "APPLE_DOCS_RESEARCH",
+      "externalEffect": false,
+      "querySha256": "eff09eab7ff62d2e71d0169816b8ee680cbd51e964df581cabce57bed52cd7f7",
+      "source": "LOCAL_APPLE_DOCS_MCP",
+      "package": "@kimsungwhee/apple-docs-mcp@1.0.26"
+    }
+  ],
+  "security": {
+    "bearerAuthRequiredForOperations": true,
+    "schemaPublicNoSecrets": true,
+    "inspectTargetsFixedLoopbackOnly": true,
+    "arbitraryCommandExecutionExposed": false,
+    "filesystemMutationExposed": false,
+    "dispatchEnabled": false,
+    "tunnelCredentialExposed": false
+  },
+  "gptSurface": {
+    "ChatGPTLoginSetup": "PENDING_USER_SAVE",
+    "GPTActionSchemaImportedIntoSavedGPT": false,
+    "GPTTranscriptOriginReceiptCorrelation": "NOT_YET_WITNESSED"
+  },
+  "knownBlockers": [
+    "MetaSelfPi port 49400 is unreachable on the Mac host",
+    "GBTSELF preflight remains BLOCKED_BY_MISSING_RUNTIME_PREIMAGE",
+    "Apple Docs MCP search transport is live but tested common symbol query returned zero results"
+  ],
+  "mutations": {
+    "localBridgeSourceDeployed": true,
+    "existingLaunchAgentRestarted": true,
+    "CloudflareDNSOrTunnelChanged": false,
+    "existingPipePortalAdmissionBypassed": false,
+    "hostExecutionDispatched": false
+  }
+}

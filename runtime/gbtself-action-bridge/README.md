@@ -192,3 +192,14 @@ Local Mac validation: 15/15 preflight/Reverself tests passed. The current health
 This runtime is now version-controlled under `ourself-agent-bridge-kernel/runtime/gbtself-action-bridge/`. It is the source for the local GBTSELF Action bridge deployment. The local LaunchAgent remains a deployment substrate; no token values or private key bytes are committed.
 
 The December 2 dynamic OURSELFD recontact patch is included in `src/preflight.mjs` and `src/server.mjs`. The exact live deployment receipt is `evidence/OURSELFD-DYNAMIC-HEALTH-RECONTACT-20261202.json`.
+
+
+## GPTSELF Local Bridge surface (2026-12-03)
+
+The authenticated GBTSELF service now has three additional bounded operations for the SELFΤELLIGENCE Local Bridge GPT surface:
+
+- `GET /v1/inspect`: fixed loopback health inspection of PipePortal, GBTSELF, ÆTHERNET Agent Bridge, Third Eye, and MetaSelfPi.
+- `POST /v1/check`: GPTSELF preflight gate recontact only; never dispatches. Exact body: `{"mode":"preflight"}`.
+- `POST /v1/research`: Apple Developer Documentation search through the pinned local `@kimsungwhee/apple-docs-mcp@1.0.26` MCP server.
+
+OpenAPI Action schema: `openapi.local-bridge.yaml`. Boot/configuration guide: `GPTSELF-LOCAL-BRIDGE-BOOT.md`. All three routes require the existing GBTSELF Bearer credential. No arbitrary shell, filesystem mutation, or execution-dispatch tool is exposed. Each request returns a persisted origin receipt.

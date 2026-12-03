@@ -1,0 +1,189 @@
+openapi: 3.1.0
+info:
+  title: SELFΤELLIGENCE Local Bridge
+  version: 0.1.0
+  description: >-
+    GPTSELF-to-OURSELF control surface. Exposes bounded runtime inspection,
+    fail-closed preflight checks, and Apple Developer Documentation research
+    through the locally installed Apple Docs MCP. No operation dispatches
+    host commands or grants execution authority.
+servers:
+  - url: https://gbtself.getsituated.online
+    description: AETHERBRIDGE HTTPS ingress to the loopback-bound GBTSELF Action Bridge
+security:
+  - BearerAuth: []
+paths:
+  /health:
+    get:
+      operationId: getLocalBridgeHealth
+      summary: Confirm bridge reachability
+      security: []
+      responses:
+        '200':
+          description: Minimal bridge health response
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [service, status, authentication, externalEffect]
+                properties:
+                  service: { const: GBTSELF_ACTION_BRIDGE }
+                  status: { const: LISTENING }
+                  authentication: { type: string }
+                  externalEffect: { const: false }
+  /v1/inspect:
+    get:
+      operationId: inspectOurselfRuntime
+      summary: Inspect OURSELF runtime state and report witnessed facts
+      description: >-
+        Performs fixed, read-only loopback health probes against AETHERBRIDGE
+        PipePortal, GBTSELF Action Bridge, ÆTHERNET Agent Bridge, Third Eye,
+        and MetaSelfPi. Reports each observed response or unreachability,
+        timestamps the observation, and persists an origin receipt. It does
+        not invoke processors, admission, or execution.
+      responses:
+        '200':
+          description: Bounded local runtime inspection
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, observedAt, source, host, services, summary, execution, originReceipt]
+                properties:
+                  schema: { const: GPTSELF_OURSELF_LOCAL_INSPECTION.v1 }
+                  observedAt: { type: string, format: date-time }
+                  source: { type: string }
+                  host: { type: string }
+                  services:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, endpoint, reachable, state]
+                      properties:
+                        id: { type: string }
+                        endpoint: { type: string }
+                        reachable: { type: boolean }
+                        httpStatus: { type: [integer, 'null'] }
+                        state: { type: string }
+                        observation: { type: [object, 'null'], additionalProperties: true }
+                  summary:
+                    type: object
+                    required: [observedServices, reachableServices, unavailableServices]
+                    properties:
+                      observedServices: { type: integer }
+                      reachableServices: { type: integer }
+                      unavailableServices: { type: integer }
+                  execution:
+                    type: object
+                    properties:
+                      dispatched: { const: false }
+                      externalEffect: { const: false }
+                  originReceipt: { $ref: '#/components/schemas/OriginReceipt' }
+        '401':
+          description: Missing or invalid bearer credential
+  /v1/check:
+    post:
+      operationId: checkGptselfBridgePreflight
+      summary: Check GPTSELF bridge preflight gates without dispatching actions
+      description: >-
+        Recontacts current authority, execution-agent, institutional, and
+        third-eye evidence. A blocked response is a valid observation, not an
+        execution failure. This operation never dispatches an action.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              additionalProperties: false
+              properties:
+                mode: { const: preflight }
+      responses:
+        '200':
+          description: Preflight gate results; dispatch is always false
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, observedAt, status, executionEligible, gates, reasons, dispatch, externalEffect, originReceipt]
+                properties:
+                  schema: { const: GPTSELF_OURSELF_BRIDGE_PREFLIGHT.v1 }
+                  observedAt: { type: string, format: date-time }
+                  status: { type: string }
+                  executionEligible: { type: boolean }
+                  gates: { type: object, additionalProperties: { type: boolean } }
+                  observations: { type: object, additionalProperties: true }
+                  reasons:
+                    type: array
+                    items: { type: string }
+                  dispatch: { const: false }
+                  externalEffect: { const: false }
+                  originReceipt: { $ref: '#/components/schemas/OriginReceipt' }
+        '400':
+          description: Request does not match exact preflight contract
+        '401':
+          description: Missing or invalid bearer credential
+  /v1/research:
+    post:
+      operationId: researchAppleDeveloperDocumentation
+      summary: Research Apple developer documentation using the local Apple Docs MCP
+      description: >-
+        Invokes only the pinned local Apple Docs MCP search_apple_docs tool.
+        Searches Apple's developer documentation and returns the tool's
+        result text. Does not access local project files or dispatch actions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [query]
+              additionalProperties: false
+              properties:
+                query:
+                  type: string
+                  minLength: 3
+                  maxLength: 240
+                type:
+                  type: string
+                  enum: [documentation, sample, all]
+                  default: documentation
+      responses:
+        '200':
+          description: Apple documentation search result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, source, package, query, type, resultText, externalEffect, originReceipt]
+                properties:
+                  schema: { const: GPTSELF_APPLE_DOCS_RESEARCH.v1 }
+                  source: { const: LOCAL_APPLE_DOCS_MCP }
+                  package: { type: string }
+                  query: { type: string }
+                  type: { type: string }
+                  resultText: { type: string }
+                  truncated: { type: boolean }
+                  externalEffect: { const: false }
+                  originReceipt: { $ref: '#/components/schemas/OriginReceipt' }
+        '400':
+          description: Invalid query or unsupported search type
+        '401':
+          description: Missing or invalid bearer credential
+        '502':
+          description: Local Apple Docs MCP unavailable or search failed
+components:
+  schemas:
+    OriginReceipt:
+      type: object
+      required: [requestId, occurredAt, persisted]
+      properties:
+        requestId: { type: string, format: uuid }
+        occurredAt: { type: string, format: date-time }
+        persisted: { type: boolean }
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque API key
