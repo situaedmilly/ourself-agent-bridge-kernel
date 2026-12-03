@@ -33,7 +33,7 @@ The registry declares:
 - `network.connect`
 - `service.manage`
 
-It also records `local.witness.create` as a compatibility capability with adapter ID `CREATE_LOCAL_WITNESS`. The existing live witness implementation is not replaced, copied, or modified by this candidate. Its previously identified implementation resides in the separate GBTSELF Action Bridge worktree, with the existing OURSELFd local witness service and its `filesystem.create_witness` / `filesystem.observe_witness` actuator-observer pair. This repository candidate only declares the compatibility seam; it does not yet bind to or reconfigure that live runtime.
+It also records `local.witness.create` as a compatibility capability with adapter ID `CREATE_LOCAL_WITNESS`. The existing live witness implementation is not replaced, copied, or modified by this candidate. Its previously identified implementation resides in the separate GBTSELF Action Bridge worktree, with the existing OURSELFd local witness service and its `filesystem.create_witness` / `filesystem.observe_witness` actuator-observer pair. The previously recorded local endpoint is `http://127.0.0.1:49376` with `POST /v1/actions` and `POST /v1/recontact`; the service identity is `com.ourself.core.ourselfd`. This endpoint and process state have not been freshly re-observed in this session. The separate GBTSELF Action Bridge worktree is `/Users/millysituated/RUORA-worktrees/gbtself-action-bridge-001/`. The candidate registry records this adapter identity and contract while keeping `available=false` and `candidate_binding_state=NOT_CONNECTED`. It does not yet bind to, reconfigure, or replace the live runtime.
 
 ## Default posture
 
