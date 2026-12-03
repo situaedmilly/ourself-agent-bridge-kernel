@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import path from "node:path";
 import { CapabilityRegistry, CapabilityLifecycle } from "../runtime/ourselfd/capability-registry.js";
 import { MetamoatPolicyEngine } from "../runtime/ourselfd/metamoat-policy-engine.js";
 
@@ -32,12 +31,21 @@ function requestFixture(requestId, nonce, root) {
     scope: { allowed_roots: ["/"] },
     identity_binding: {
       client_id: "client-a", principal_id: "principal-a", runtime_id: "ourselfd-test",
-      host_id: "host-a", session_id: "session-a", verified: true
+      host_id: "host-a", session_id: "session-a", actuator_id: "actuator-a"
     },
     authority_decision: {
-      decision: "ADMIT", decision_id: `decision-${requestId}`, jti: `jti-${requestId}`,\n      issued_at: new Date(Date.now() - 1000).toISOString(), expires_at: new Date(Date.now() + 60_000).toISOString(), request_id: requestId,
-      client_id: "client-a", principal_id: "principal-a", capability_id: "repo.read",
-      operation_id: "repo.read_file", target_ref: root, audience: "ourselfd-test"
+      decision: "ADMIT",
+      decision_id: `decision-${requestId}`,
+      jti: `jti-${requestId}`,
+      issued_at: new Date(Date.now() - 1000).toISOString(),
+      expires_at: new Date(Date.now() + 60_000).toISOString(),
+      request_id: requestId,
+      client_id: "client-a",
+      principal_id: "principal-a",
+      capability_id: "repo.read",
+      operation_id: "repo.read_file",
+      target_ref: root,
+      audience: "ourselfd-test"
     }
   };
 }
@@ -45,10 +53,12 @@ function requestFixture(requestId, nonce, root) {
 function policyEngine(value, usedNonces = new Set()) {
   return new MetamoatPolicyEngine({
     registry: value,
+    verifyIdentityBinding: async () => true,
     verifyAuthorityDecision: async () => true,
-    consumeNonce: async ({ nonce }) => {
-      if (usedNonces.has(nonce)) return false;
+    consumeNonce: async ({ nonce, decision_jti }) => {
+      if (usedNonces.has(nonce) || usedNonces.has(decision_jti)) return false;
       usedNonces.add(nonce);
+      usedNonces.add(decision_jti);
       return true;
     },
     resolvePolicy: async () => ({
@@ -74,7 +84,7 @@ test("registry declares all ecosystem capability families without enabling high-
   assert.equal(value.get("local.witness.create").runtime.available, false);
 });
 
-test("policy engine fails closed when trusted OSOS and policy dependencies are absent", async () => {
+test("policy engine fails closed when trusted OSOS and identity dependencies are absent", async () => {
   const value = await registry();
   value.setAvailability("repo.read", true);
   const engine = new MetamoatPolicyEngine({ registry: value });
@@ -85,9 +95,8 @@ test("policy engine fails closed when trusted OSOS and policy dependencies are a
 test("policy scope comes from trusted policy, not caller-supplied scope", async () => {
   const value = await registry();
   value.setAvailability("repo.read", true);
-  const root = process.cwd();
   const engine = policyEngine(value);
-  const result = await engine.evaluate(requestFixture("r2", "nonce-r2", root));
+  const result = await engine.evaluate(requestFixture("r2", "nonce-r2", process.cwd()));
   assert.equal(result.decision, "ADMIT");
   assert.equal(result.code, "POLICY_CHECKS_PASSED");
   assert.ok(result.authorization_digest);
