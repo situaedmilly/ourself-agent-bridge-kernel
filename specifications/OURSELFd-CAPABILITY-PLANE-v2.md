@@ -78,7 +78,7 @@ A transition cannot skip a state and requires a non-empty evidence object. Each 
 - Registry overrides are monotonic: they may narrow a declared mode but cannot promote `DISABLED` to `LOCAL_ONLY` or promote `LOCAL_ONLY` to `REMOTE_WITH_ADMISSION`.
 - Runtime availability cannot be set true for a `DISABLED` capability.
 - The OSOS decision must bind the complete target digest and exact parameters digest, in addition to the target reference, request, principal, client, runtime, host, capability, operation, and audience.
-- Regression tests were added for mode-ceiling bypass, disabled-capability availability, and target/parameter substitution. They remain authored and unexecuted.
+- Regression tests were added for mode-ceiling bypass, disabled-capability availability, and target/parameter substitution. The focused suite was executed locally on OURSELFMAC.local with Node 22.23.0: 9/9 passed. No GitHub Actions workflow was invoked.
 
 ## Explicit limitations
 
