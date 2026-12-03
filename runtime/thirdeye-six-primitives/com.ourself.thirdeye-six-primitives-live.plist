@@ -10,7 +10,7 @@
     <string>runtime/thirdeye-six-primitives/launch-live.mjs</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/millysituated/OURSELF/ourself-agent-bridge-kernel</string>
+  <string>/Users/millysituated/OURSELF/.worktrees/morph-thirdeye-six-primitives</string>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
