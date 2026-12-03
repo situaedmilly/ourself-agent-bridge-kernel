@@ -18,6 +18,48 @@ async function registry() {
   return value;
 }
 
+function requestFixture(requestId, nonce, root) {
+  const parameters = {};
+  return {
+    request_id: requestId, client_id: "client-a", principal_id: "principal-a",
+    runtime_id: "ourselfd-test", host_id: "host-a", session_id: "session-a",
+    capability_id: "repo.read", operation_id: "repo.read_file",
+    target: { ref: root, path: root, follow_symlinks: false },
+    parameters, parameters_digest: digest(stable(parameters)),
+    nonce, issued_at: new Date(Date.now() - 1000).toISOString(),
+    expires_at: new Date(Date.now() + 60_000).toISOString(),
+    execution_context: { local: true }, actuator_id: "actuator-a",
+    scope: { allowed_roots: ["/"] },
+    identity_binding: {
+      client_id: "client-a", principal_id: "principal-a", runtime_id: "ourselfd-test",
+      host_id: "host-a", session_id: "session-a", verified: true
+    },
+    authority_decision: {
+      decision: "ADMIT", decision_id: `decision-${requestId}`, request_id: requestId,
+      client_id: "client-a", principal_id: "principal-a", capability_id: "repo.read",
+      operation_id: "repo.read_file", target_ref: root, audience: "ourselfd-test"
+    }
+  };
+}
+
+function policyEngine(value, usedNonces = new Set()) {
+  return new MetamoatPolicyEngine({
+    registry: value,
+    verifyAuthorityDecision: async () => true,
+    consumeNonce: async ({ nonce }) => {
+      if (usedNonces.has(nonce)) return false;
+      usedNonces.add(nonce);
+      return true;
+    },
+    resolvePolicy: async () => ({
+      enabled: true,
+      execution_mode: "LOCAL_ONLY",
+      scope: { allowed_roots: [process.cwd()], allow_symlinks: false },
+      effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" }
+    })
+  });
+}
+
 test("registry declares all ecosystem capability families without enabling high-impact execution", async () => {
   const value = await registry();
   const ids = value.list().map((item) => item.id);
@@ -32,7 +74,7 @@ test("registry declares all ecosystem capability families without enabling high-
   assert.equal(value.get("local.witness.create").runtime.available, false);
 });
 
-test("policy engine fails closed when no trusted OSOS verifier and policy resolver exist", async () => {
+test("policy engine fails closed when trusted OSOS and policy dependencies are absent", async () => {
   const value = await registry();
   value.setAvailability("repo.read", true);
   const engine = new MetamoatPolicyEngine({ registry: value });
@@ -40,41 +82,12 @@ test("policy engine fails closed when no trusted OSOS verifier and policy resolv
   assert.equal(result.decision, "DENY");
 });
 
-test("policy scope is resolved from trusted policy, not caller-supplied scope", async () => {
+test("policy scope comes from trusted policy, not caller-supplied scope", async () => {
   const value = await registry();
   value.setAvailability("repo.read", true);
   const root = process.cwd();
-  const parameters = {};
-  const request = {
-    request_id: "r2", client_id: "client-a", principal_id: "principal-a",
-    runtime_id: "ourselfd-test", host_id: "host-a", session_id: "session-a",
-    capability_id: "repo.read", operation_id: "repo.read_file",
-    target: { ref: root, path: root, follow_symlinks: false },
-    parameters, parameters_digest: digest(stable(parameters)),
-    nonce: "nonce-r2", issued_at: new Date(Date.now() - 1000).toISOString(),
-    expires_at: new Date(Date.now() + 60_000).toISOString(),
-    execution_context: { local: true },\n    actuator_id: "actuator-a",
-    scope: { allowed_roots: ["/"] },
-    identity_binding: {
-      client_id: "client-a", principal_id: "principal-a", runtime_id: "ourselfd-test",
-      host_id: "host-a", session_id: "session-a", verified: true
-    },
-    authority_decision: {
-      decision: "ADMIT", decision_id: "decision-r2", request_id: "r2",
-      client_id: "client-a", principal_id: "principal-a", capability_id: "repo.read",
-      operation_id: "repo.read_file", target_ref: root, audience: "ourselfd-test"
-    }
-  };
-  const engine = new MetamoatPolicyEngine({
-    registry: value,
-    verifyAuthorityDecision: async () => true,
-    resolvePolicy: async () => ({
-      enabled: true,
-      execution_mode: "LOCAL_ONLY",
-      scope: { allowed_roots: [root], allow_symlinks: false },\n      effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" }
-    })
-  });
-  const result = await engine.evaluate(request);
+  const engine = policyEngine(value);
+  const result = await engine.evaluate(requestFixture("r2", "nonce-r2", root));
   assert.equal(result.decision, "ADMIT");
   assert.equal(result.code, "POLICY_CHECKS_PASSED");
   assert.ok(result.authorization_digest);
@@ -84,34 +97,10 @@ test("policy scope is resolved from trusted policy, not caller-supplied scope", 
 test("nonce replay is rejected after a successful admission evaluation", async () => {
   const value = await registry();
   value.setAvailability("repo.read", true);
-  const root = process.cwd();
-  const parameters = {};
-  const request = {
-    request_id: "r3", client_id: "client-a", principal_id: "principal-a",
-    runtime_id: "ourselfd-test", host_id: "host-a", session_id: "session-a",
-    capability_id: "repo.read", operation_id: "repo.read_file",
-    target: { ref: root, path: root, follow_symlinks: false },
-    parameters, parameters_digest: digest(stable(parameters)),
-    nonce: "nonce-replay", issued_at: new Date(Date.now() - 1000).toISOString(),
-    expires_at: new Date(Date.now() + 60_000).toISOString(),
-    execution_context: { local: true },
-    identity_binding: {
-      client_id: "client-a", principal_id: "principal-a", runtime_id: "ourselfd-test",
-      host_id: "host-a", session_id: "session-a", verified: true
-    },
-    authority_decision: {
-      decision: "ADMIT", decision_id: "decision-r3", request_id: "r3",
-      client_id: "client-a", principal_id: "principal-a", capability_id: "repo.read",
-      operation_id: "repo.read_file", target_ref: root, audience: "ourselfd-test"
-    }
-  };
-  const engine = new MetamoatPolicyEngine({
-    registry: value,
-    verifyAuthorityDecision: async () => true,
-    consumeNonce: async ({ nonce }) => { if (globalThis.__usedNonces?.has(nonce)) return false; globalThis.__usedNonces ||= new Set(); globalThis.__usedNonces.add(nonce); return true; },\n    resolvePolicy: async () => ({ enabled: true, execution_mode: "LOCAL_ONLY", scope: { allowed_roots: [root] }, effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" } })
-  });
+  const engine = policyEngine(value);
+  const request = requestFixture("r3", "nonce-replay", process.cwd());
   assert.equal((await engine.evaluate(request)).decision, "ADMIT");
   const replay = await engine.evaluate(request);
   assert.equal(replay.decision, "DENY");
-  assert.equal(replay.code, "NONCE_REPLAY");
+  assert.equal(replay.code, "NONCE_REPLAY_OR_LEDGER_UNAVAILABLE");
 });
