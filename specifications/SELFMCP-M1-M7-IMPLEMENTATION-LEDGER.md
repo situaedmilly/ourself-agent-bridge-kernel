@@ -38,12 +38,11 @@ Limit: v0.1 uses protected environment configuration. A managed enrollment, rota
 
 **STATE: BLOCKED BY EXISTING UPSTREAM AUTHORITY CONTRACT**
 
-Current source inspected on this branch has:
-- OURSELFd constructor restricted to principal `agentbridge`;
-- one shared-secret authentication binding;
-- authorized operation map containing only `agentbridge → repo.status → git_status`.
+The clean branch is rooted directly on `main`, whose tree does not currently contain `runtime/ourselfd/` or `contracts/ourselfd-capabilities.v0.2.json`. The prior non-main mutation branch contains a proposed OURSELFd implementation, but it is not part of this clean SELFMCP branch and was deliberately excluded to avoid importing unrelated, unreviewed changes.
 
-SELFMCP will not impersonate AgentBridge or forward independent MCP clients through the AgentBridge credential. M4 requires a separately admitted principal registry and OSOS-backed capability decision path, plus tests proving that existing AgentBridge behavior remains unchanged.
+That prior implementation binds the sole principal to `agentbridge`, authenticates with one shared secret, and authorizes only `agentbridge → repo.status → git_status`.
+
+SELFMCP will not impersonate AgentBridge or forward independent MCP clients through the AgentBridge credential. M4 requires a separately reviewed and admitted OURSELFd/OSOS principal registry and capability-decision path, plus tests proving that existing AgentBridge behavior remains unchanged.
 
 ## M5 — Session isolation and revocation
 
