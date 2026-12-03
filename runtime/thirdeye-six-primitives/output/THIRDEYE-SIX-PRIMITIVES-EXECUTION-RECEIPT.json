@@ -1,0 +1,69 @@
+{
+  "receipt_id": "THIRDEYE-SIX-PRIMITIVES-LOCAL-MORPH-20261202-001",
+  "observed_at": "2026-12-03T01:34:10.699Z",
+  "execution": "LOCAL_NODE_PROCESS",
+  "status": "LOCAL_MORPH_EXECUTED",
+  "base_commit": "1f8f203b489de9f2167988f9dadf843e53521cd8",
+  "base_graph_version": "0.3.0",
+  "primitive_order": [
+    "CHAMBOXREALITY",
+    "ACTIMANIRUN",
+    "SELFMOAT",
+    "MODELSELF",
+    "OURSELFGRAPHS",
+    "EVIDENCE"
+  ],
+  "graph_integration": {
+    "added_node_ids": [
+      "CHAMBOXREALITY",
+      "ACTIMANIRUN",
+      "SELFMOAT",
+      "OURSELFGRAPHS",
+      "EVIDENCE"
+    ],
+    "reused_node_ids": [
+      "MODELSELF"
+    ],
+    "primitive_count": 6
+  },
+  "stages": [
+    {
+      "primitive": "CHAMBOXREALITY",
+      "state": "BOUND"
+    },
+    {
+      "primitive": "ACTIMANIRUN",
+      "state": "PROPOSED_NOT_DISPATCHED"
+    },
+    {
+      "primitive": "SELFMOAT",
+      "state": "WITHIN_DECLARED_MOAT"
+    },
+    {
+      "primitive": "MODELSELF",
+      "state": "COGNITIVE_PROPOSAL"
+    },
+    {
+      "primitive": "OURSELFGRAPHS",
+      "state": "ADDITIVE_MORPH_VALIDATED"
+    },
+    {
+      "primitive": "EVIDENCE",
+      "state": "LOCAL_INTEGRITY_RECORD_ONLY"
+    }
+  ],
+  "graph_counts": {
+    "source_nodes": 51,
+    "morphed_nodes": 56,
+    "source_edges": 53,
+    "morphed_edges": 58
+  },
+  "derived_graph_sha256": "c3c114f5023ee30988cc163c914fd810b8c4904ceefdc5f430d462a23432476d",
+  "integrity_receipt_sha256": "a686ef1ae5c37a208e38e49ef47bf43cf2cafa6261783ff6a1c63260ad38d3b5",
+  "authority": "UNCHANGED",
+  "admission": "NOT_GRANTED",
+  "dispatch": false,
+  "external_effect": false,
+  "signed": false,
+  "independent_witness": false
+}

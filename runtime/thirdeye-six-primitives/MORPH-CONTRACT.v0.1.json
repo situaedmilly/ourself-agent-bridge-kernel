@@ -1,0 +1,30 @@
+{
+  "morph_id": "THIRDEYE-SIX-PRIMITIVES-001",
+  "version": "0.1.0",
+  "source_graph": "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json",
+  "source_commit": "1f8f203b489de9f2167988f9dadf843e53521cd8",
+  "primitive_order": [
+    "CHAMBOXREALITY",
+    "ACTIMANIRUN",
+    "SELFMOAT",
+    "MODELSELF",
+    "OURSELFGRAPHS",
+    "EVIDENCE"
+  ],
+  "transition": "REALITY_BIND -> INTENT_COMPILE -> MOAT_CHECK -> MODEL_CLASSIFY -> GRAPH_MORPH -> INTEGRITY_RECORD",
+  "mutation": {
+    "source_graph": "IMMUTABLE",
+    "target_graph": "ADDITIVE_COPY",
+    "idempotent": true
+  },
+  "authority": "UNCHANGED",
+  "admission": "NOT_GRANTED",
+  "dispatch": false,
+  "external_effect": false,
+  "receipt": {
+    "hash": "SHA256",
+    "signature": false,
+    "independent_witness": false,
+    "runtime_effect_claim": false
+  }
+}
