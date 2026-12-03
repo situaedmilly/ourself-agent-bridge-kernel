@@ -1,0 +1,101 @@
+{
+  "contract": "ourself.selfmcp.universal-gateway",
+  "version": "0.1.0",
+  "status": "ARCHITECTURE_CONTRACT_NOT_DEPLOYED",
+  "purpose": "Provider-independent MCP access to the canonical OURSELF capability plane",
+  "authority": {
+    "constitutional": "OSOS",
+    "capability_admission": "OURSELFd",
+    "transport_gateway": "SELFMCP",
+    "gateway_is_authority": false,
+    "gateway_may_mint_authority": false
+  },
+  "clients": {
+    "supported_targets": ["chatgpt", "claude", "gemini", "future_mcp_clients"],
+    "identity_binding": "server_side_registered_client_identity",
+    "client_supplied_principal_accepted": false,
+    "shared_sessions": false,
+    "shared_credentials": false,
+    "agentbridge_credential_reuse": false
+  },
+  "transports": {
+    "remote": {
+      "protocol": "MCP",
+      "transport": "Streamable HTTP",
+      "security": "HTTPS",
+      "authorization_profile": "OAuth 2.1 with PKCE where required by MCP client/profile",
+      "status": "PLANNED_NOT_IMPLEMENTED"
+    },
+    "local": {
+      "transport": "stdio",
+      "role": "optional_client_adapter",
+      "canonical_boundary": false
+    }
+  },
+  "mcp_lifecycle": [
+    "initialize",
+    "notifications/initialized",
+    "tools/list",
+    "tools/call",
+    "ping",
+    "session_termination"
+  ],
+  "capability_projection": {
+    "source_of_truth": "OURSELF_CANONICAL_REGISTRY",
+    "filters": [
+      "canonical_definition",
+      "authenticated_principal_policy",
+      "protocol_compatibility",
+      "actuator_availability"
+    ],
+    "states": [
+      "AVAILABLE",
+      "ADMITTED",
+      "NOT_IMPLEMENTED",
+      "DENIED",
+      "UNAVAILABLE",
+      "REVOKED"
+    ],
+    "schema_mutation_by_provider_adapter": false
+  },
+  "execution": {
+    "authority_delegate": "OSOS_AND_OURSELFd",
+    "caller_identity_source": "authenticated_transport_context",
+    "arbitrary_shell": false,
+    "arbitrary_filesystem": false,
+    "arbitrary_url_fetch": false,
+    "policy_bypass": false,
+    "durable_receipt": true,
+    "independent_recontact": true,
+    "ambiguous_timeout_requires_recontact": true
+  },
+  "security": {
+    "audience_bound_credentials": true,
+    "high_entropy_session_ids": true,
+    "session_bound_to_one_client_identity": true,
+    "revocation": true,
+    "cross_client_data_isolation": true,
+    "secrets_in_logs": false
+  },
+  "acceptance": {
+    "protocol_conformance": "REQUIRED",
+    "two_distinct_client_identities": "REQUIRED",
+    "spoofing_rejection": "REQUIRED",
+    "capability_projection_tests": "REQUIRED",
+    "revocation_tests": "REQUIRED",
+    "idempotency_and_recontact_tests": "REQUIRED",
+    "independent_client_read_only_witnesses": 2,
+    "live_deployment_witness": "REQUIRED",
+    "current_implementation_state": "NOT_ESTABLISHED"
+  },
+  "invariants": [
+    "DISCOVERY != ADMISSION",
+    "AUTHENTICATION != AUTHORIZATION",
+    "AUTHORIZATION != ACTUATION",
+    "ACTUATION != OBSERVATION",
+    "RECEIPT != EFFECT_TRUTH",
+    "CLIENT_LABEL != AUTHENTICATED_IDENTITY",
+    "PROVIDER_ADAPTER != AUTHORITY",
+    "ONE_CLIENT_SESSION != ANOTHER_CLIENT_SESSION"
+  ]
+}
