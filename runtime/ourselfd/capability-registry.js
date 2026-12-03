@@ -1,8 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import crypto from "node:crypto";
 
 const DEFAULT_CONTRACT = new URL("../../contracts/ourselfd-capability-registry.v2.json", import.meta.url);
+const LIFECYCLE = ["DECLARED","CONFIGURED","AVAILABLE","AUTHORIZED","ADMITTED","DISPATCHED","ACTUATED","EFFECT_VERIFIED","RECORDED"];
+const canonical = (value) => {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`).join(",")}}`;
+  return JSON.stringify(value);
+};
 
 export class CapabilityRegistry {
   constructor({ contract = null, overrides = {} } = {}) {
@@ -28,7 +35,12 @@ export class CapabilityRegistry {
       if (!["DISABLED", "LOCAL_ONLY", "REMOTE_WITH_ADMISSION"].includes(mode)) {
         throw new Error(`CAPABILITY_MODE_INVALID:${id}`);
       }
-      capability.runtime = { mode, available: false, adapter_id: override.adapter_id || capability.adapter?.adapter_id || null };
+      capability.runtime = {
+        mode,
+        state: "CONFIGURED",
+        available: false,
+        adapter_id: override.adapter_id || capability.adapter?.adapter_id || null
+      };
     }
     this.definition = parsed;
     return this.snapshot();
@@ -47,8 +59,10 @@ export class CapabilityRegistry {
 
   setAvailability(capabilityId, available) {
     if (!this.definition) throw new Error("CAPABILITY_REGISTRY_NOT_LOADED");
-    if (!this.definition.capabilities[capabilityId]) throw new Error("CAPABILITY_NOT_FOUND");
-    this.definition.capabilities[capabilityId].runtime.available = Boolean(available);
+    const capability = this.definition.capabilities[capabilityId];
+    if (!capability) throw new Error("CAPABILITY_NOT_FOUND");
+    capability.runtime.available = Boolean(available);
+    capability.runtime.state = available ? "AVAILABLE" : "CONFIGURED";
     return this.get(capabilityId);
   }
 
@@ -60,8 +74,42 @@ export class CapabilityRegistry {
       mutability: definition.mutability,
       risk: definition.risk,
       mode: definition.runtime.mode,
+      state: definition.runtime.state,
       available: definition.runtime.available,
       operations: [...definition.operations]
     }));
+  }
+}
+
+export class CapabilityLifecycle {
+  constructor({ capabilityId, requestId }) {
+    if (!capabilityId || !requestId) throw new Error("LIFECYCLE_IDENTITY_REQUIRED");
+    this.capabilityId = capabilityId;
+    this.requestId = requestId;
+    this.state = "DECLARED";
+    this.history = [{ state: "DECLARED", at: new Date().toISOString(), evidence_digest: null }];
+  }
+
+  advance(nextState, evidence) {
+    const currentIndex = LIFECYCLE.indexOf(this.state);
+    if (currentIndex < 0 || LIFECYCLE[currentIndex + 1] !== nextState) {
+      throw new Error(`LIFECYCLE_TRANSITION_INVALID:${this.state}->${nextState}`);
+    }
+    if (!evidence || typeof evidence !== "object" || Object.keys(evidence).length === 0) {
+      throw new Error("LIFECYCLE_EVIDENCE_REQUIRED");
+    }
+    const evidenceDigest = crypto.createHash("sha256").update(canonical(evidence)).digest("hex");
+    this.state = nextState;
+    this.history.push({ state: nextState, at: new Date().toISOString(), evidence_digest: evidenceDigest });
+    return this.snapshot();
+  }
+
+  snapshot() {
+    return structuredClone({
+      capability_id: this.capabilityId,
+      request_id: this.requestId,
+      state: this.state,
+      history: this.history
+    });
   }
 }
