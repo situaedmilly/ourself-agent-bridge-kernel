@@ -16,7 +16,8 @@ export class MetamoatPolicyEngine {
   constructor({ registry, verifyIdentityBinding, verifyAuthorityDecision, resolvePolicy, consumeNonce, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
-    this.verifyIdentityBinding = verifyIdentityBinding || (async () => false);\n    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
+    this.verifyIdentityBinding = verifyIdentityBinding || (async () => false);
+    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
     this.resolvePolicy = resolvePolicy || (async () => null);
     this.consumeNonce = consumeNonce || (async () => false);
     this.clock = clock;
@@ -27,7 +28,11 @@ export class MetamoatPolicyEngine {
     const checks = [];
     const pass = (name) => checks.push({ moat: name, result: "PASS" });
     const fail = (name, code) => checks.push({ moat: name, result: "DENY", code });
-    if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);\n    if (!request.target || typeof request.target.ref !== "string" || !request.target.ref) {\n      fail("TARGET", "TARGET_REFERENCE_REQUIRED");\n      return deny("TARGET_REFERENCE_REQUIRED", checks);\n    }
+    if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);
+    if (!request.target || typeof request.target.ref !== "string" || !request.target.ref) {
+      fail("TARGET", "TARGET_REFERENCE_REQUIRED");
+      return deny("TARGET_REFERENCE_REQUIRED", checks);
+    }
 
     const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision","actuator_id"];
     for (const key of required) {
@@ -43,9 +48,13 @@ export class MetamoatPolicyEngine {
     pass("CAPABILITY");
 
     const identity = request.identity_binding;
-    if (!identity || identity.client_id !== request.client_id || identity.principal_id !== request.principal_id ||
-        identity.runtime_id !== request.runtime_id || identity.host_id !== request.host_id ||
-        identity.session_id !== request.session_id || identity.verified !== true) {
+    let identityValid = false;
+    try { identityValid = await this.verifyIdentityBinding(identity, request); }
+    catch { identityValid = false; }
+    if (!identityValid || !identity || identity.client_id !== request.client_id ||
+        identity.principal_id !== request.principal_id || identity.runtime_id !== request.runtime_id ||
+        identity.host_id !== request.host_id || identity.session_id !== request.session_id ||
+        identity.actuator_id !== request.actuator_id) {
       fail("IDENTITY", "IDENTITY_BINDING_INVALID");
       return deny("IDENTITY_BINDING_INVALID", checks);
     }
@@ -61,11 +70,24 @@ export class MetamoatPolicyEngine {
     if (decision.decision !== "ADMIT" || decision.client_id !== request.client_id ||
         decision.principal_id !== request.principal_id || decision.capability_id !== request.capability_id ||
         decision.operation_id !== request.operation_id || decision.target_ref !== request.target.ref ||
-        decision.audience !== request.runtime_id || decision.request_id !== request.request_id ||\n        typeof decision.jti !== "string" || !decision.jti) {
+        decision.audience !== request.runtime_id || decision.request_id !== request.request_id ||
+        typeof decision.jti !== "string" || !decision.jti) {
       fail("AUTHORITY", "OSOS_DECISION_SCOPE_MISMATCH");
       return deny("OSOS_DECISION_SCOPE_MISMATCH", checks);
     }
-    pass("AUTHORITY_SCOPE");\n    const decisionIssued = Date.parse(decision.issued_at);\n    const decisionNotBefore = decision.not_before ? Date.parse(decision.not_before) : decisionIssued;\n    const decisionExpires = Date.parse(decision.expires_at);\n    if (!Number.isFinite(decisionIssued) || !Number.isFinite(decisionNotBefore) || !Number.isFinite(decisionExpires) ||\n        decisionNotBefore > this.clock() + this.maxClockSkewMs || decisionExpires <= this.clock() ||\n        decisionExpires <= decisionIssued || decisionExpires - decisionIssued > 5 * 60_000) {\n      fail("AUTHORITY", "OSOS_DECISION_TIME_INVALID");\n      return deny("OSOS_DECISION_TIME_INVALID", checks);\n    }\n    pass("AUTHORITY_TIME");
+    pass("AUTHORITY_SCOPE");
+
+    const now = this.clock();
+    const decisionIssued = Date.parse(decision.issued_at);
+    const decisionNotBefore = decision.not_before ? Date.parse(decision.not_before) : decisionIssued;
+    const decisionExpires = Date.parse(decision.expires_at);
+    if (!Number.isFinite(decisionIssued) || !Number.isFinite(decisionNotBefore) || !Number.isFinite(decisionExpires) ||
+        decisionIssued > now + this.maxClockSkewMs || decisionNotBefore > now + this.maxClockSkewMs ||
+        decisionExpires <= now || decisionExpires <= decisionIssued || decisionExpires - decisionIssued > 5 * 60_000) {
+      fail("AUTHORITY", "OSOS_DECISION_TIME_INVALID");
+      return deny("OSOS_DECISION_TIME_INVALID", checks);
+    }
+    pass("AUTHORITY_TIME");
 
     let policy;
     try {
@@ -85,7 +107,6 @@ export class MetamoatPolicyEngine {
     if (!cap.runtime.available) { fail("CAPABILITY", "ACTUATOR_UNAVAILABLE"); return deny("ACTUATOR_UNAVAILABLE", checks); }
     pass("CAPABILITY_STATE");
 
-    const now = this.clock();
     const issued = Date.parse(request.issued_at);
     const expires = Date.parse(request.expires_at);
     if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued > now + this.maxClockSkewMs ||
@@ -181,6 +202,7 @@ export class MetamoatPolicyEngine {
     try {
       nonceAccepted = await this.consumeNonce({
         nonce: request.nonce,
+        decision_jti: decision.jti,
         request_id: request.request_id,
         expires_at: request.expires_at
       });
@@ -202,6 +224,7 @@ export class MetamoatPolicyEngine {
       target: request.target,
       parameters_digest: request.parameters_digest,
       authority_decision_id: decision.decision_id,
+      decision_jti: decision.jti,
       nonce: request.nonce
     }));
     return {
