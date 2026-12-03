@@ -35,7 +35,7 @@ function requestFixture(requestId, nonce, root) {
       host_id: "host-a", session_id: "session-a", verified: true
     },
     authority_decision: {
-      decision: "ADMIT", decision_id: `decision-${requestId}`, request_id: requestId,
+      decision: "ADMIT", decision_id: `decision-${requestId}`, jti: `jti-${requestId}`,\n      issued_at: new Date(Date.now() - 1000).toISOString(), expires_at: new Date(Date.now() + 60_000).toISOString(), request_id: requestId,
       client_id: "client-a", principal_id: "principal-a", capability_id: "repo.read",
       operation_id: "repo.read_file", target_ref: root, audience: "ourselfd-test"
     }
