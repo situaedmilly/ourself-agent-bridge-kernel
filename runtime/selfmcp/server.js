@@ -74,7 +74,8 @@ function rpcResult(id, result) {
 
 function isRequest(message) {
   return message && typeof message === "object" && !Array.isArray(message) &&
-    message.jsonrpc === "2.0" && typeof message.method === "string";
+    message.jsonrpc === "2.0" && typeof message.method === "string" &&
+    Object.prototype.hasOwnProperty.call(message, "id");
 }
 
 export function createSELFMCPServer({
@@ -256,7 +257,12 @@ export function createSELFMCPServer({
       }
       const message = await readBody(req);
       if (Array.isArray(message)) return json(res, 400, rpcError(null, -32600, "Batch requests are not supported"));
-      if (!isRequest(message)) return json(res, 400, rpcError(message?.id, -32600, "Invalid Request"));
+      const isNotification = message && message.jsonrpc === "2.0" &&
+        typeof message.method === "string" && message.method.startsWith("notifications/") &&
+        !Object.prototype.hasOwnProperty.call(message, "id");
+      if (!isRequest(message) && !isNotification) {
+        return json(res, 400, rpcError(message?.id, -32600, "Invalid Request"));
+      }
 
       if (message.method === "initialize") {
         if (req.headers["mcp-session-id"]) return json(res, 400, rpcError(message.id, -32600, "Initialize must not include a session"));
