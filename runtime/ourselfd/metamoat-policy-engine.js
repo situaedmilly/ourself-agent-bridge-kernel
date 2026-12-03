@@ -16,7 +16,8 @@ export class MetamoatPolicyEngine {
   constructor({ registry, verifyAuthorityDecision, resolvePolicy, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
-    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);\n    this.resolvePolicy = resolvePolicy || (async () => null);
+    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
+    this.resolvePolicy = resolvePolicy || (async () => null);
     this.clock = clock;
     this.maxClockSkewMs = maxClockSkewMs;
     this.consumedNonces = new Map();
@@ -24,10 +25,10 @@ export class MetamoatPolicyEngine {
 
   async evaluate(request) {
     const checks = [];
-    const pass = (name, detail = "PASS") => checks.push({ moat: name, result: detail });
+    const pass = (name) => checks.push({ moat: name, result: "PASS" });
     const fail = (name, code) => checks.push({ moat: name, result: "DENY", code });
-
     if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);
+
     const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision"];
     for (const key of required) {
       if (request[key] === undefined || request[key] === null || request[key] === "") {
@@ -40,10 +41,6 @@ export class MetamoatPolicyEngine {
     if (!cap) { fail("CAPABILITY", "CAPABILITY_NOT_REGISTERED"); return deny("CAPABILITY_NOT_REGISTERED", checks); }
     if (!cap.operations.includes(request.operation_id)) { fail("CAPABILITY", "OPERATION_NOT_REGISTERED"); return deny("OPERATION_NOT_REGISTERED", checks); }
     pass("CAPABILITY");
-
-    const mode = cap.runtime.mode;
-    if (mode === "DISABLED") { fail("CAPABILITY", "CAPABILITY_DISABLED"); return deny("CAPABILITY_DISABLED", checks); }
-    if (!cap.runtime.available) { fail("CAPABILITY", "ACTUATOR_UNAVAILABLE"); return deny("ACTUATOR_UNAVAILABLE", checks); }
 
     const identity = request.identity_binding;
     if (!identity || identity.client_id !== request.client_id || identity.principal_id !== request.principal_id ||
@@ -58,7 +55,7 @@ export class MetamoatPolicyEngine {
     try { authorityValid = await this.verifyAuthorityDecision(request.authority_decision, request); }
     catch { authorityValid = false; }
     if (!authorityValid) { fail("AUTHORITY", "OSOS_DECISION_UNVERIFIED"); return deny("OSOS_DECISION_UNVERIFIED", checks); }
-    pass("AUTHORITY");
+    pass("AUTHORITY_SIGNATURE");
 
     const decision = request.authority_decision;
     if (decision.decision !== "ADMIT" || decision.client_id !== request.client_id ||
@@ -69,6 +66,19 @@ export class MetamoatPolicyEngine {
       return deny("OSOS_DECISION_SCOPE_MISMATCH", checks);
     }
     pass("AUTHORITY_SCOPE");
+
+    const policy = await this.resolvePolicy({
+      client_id: request.client_id,
+      principal_id: request.principal_id,
+      capability_id: request.capability_id,
+      operation_id: request.operation_id,
+      target: request.target
+    });
+    if (!policy || policy.enabled !== true) { fail("SCOPE", "POLICY_NOT_ENABLED"); return deny("POLICY_NOT_ENABLED", checks); }
+    const mode = policy.execution_mode || cap.runtime.mode;
+    if (mode === "DISABLED") { fail("CAPABILITY", "CAPABILITY_DISABLED"); return deny("CAPABILITY_DISABLED", checks); }
+    if (!cap.runtime.available) { fail("CAPABILITY", "ACTUATOR_UNAVAILABLE"); return deny("ACTUATOR_UNAVAILABLE", checks); }
+    pass("CAPABILITY_STATE");
 
     const now = this.clock();
     const issued = Date.parse(request.issued_at);
@@ -88,7 +98,24 @@ export class MetamoatPolicyEngine {
         fail("TARGET", "PATH_SCOPE_REQUIRED"); return deny("PATH_SCOPE_REQUIRED", checks);
       }
       const target = path.resolve(request.target.path);
-      const roots = scope.allowed_roots.map((root) => path.resolve(root));
+      let realTarget;
+      try {
+        realTarget = await fs.realpath(target);
+      } catch {
+        try {
+          realTarget = path.join(await fs.realpath(path.dirname(target)), path.basename(target));
+        } catch {
+          fail("TARGET", "TARGET_PARENT_UNRESOLVED");
+          return deny("TARGET_PARENT_UNRESOLVED", checks);
+        }
+      }
+      const roots = [];
+      try {
+        for (const root of scope.allowed_roots) roots.push(await fs.realpath(path.resolve(root)));
+      } catch {
+        fail("SCOPE", "AUTHORIZED_ROOT_UNRESOLVED");
+        return deny("AUTHORIZED_ROOT_UNRESOLVED", checks);
+      }
       const within = roots.some((root) => {
         const relative = path.relative(root, realTarget);
         return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
@@ -99,7 +126,7 @@ export class MetamoatPolicyEngine {
       }
       pass("TARGET_SCOPE");
     } else if (cap.family === "shell" || cap.family === "process") {
-      if (!policy.scope?.executable_allowlist?.includes(request.target.executable) ||
+      if (!scope.executable_allowlist?.includes(request.target.executable) ||
           !Array.isArray(request.parameters?.argv) ||
           request.parameters.argv.some((arg) => typeof arg !== "string")) {
         fail("SCOPE", "EXECUTABLE_OR_ARGV_NOT_ALLOWED"); return deny("EXECUTABLE_OR_ARGV_NOT_ALLOWED", checks);
@@ -113,7 +140,7 @@ export class MetamoatPolicyEngine {
       }
       pass("NETWORK_SCOPE");
     } else if (cap.family === "service") {
-      if (!policy.scope?.allowed_services?.includes(request.target.service_id)) {
+      if (!scope.allowed_services?.includes(request.target.service_id)) {
         fail("SCOPE", "SERVICE_NOT_ALLOWED"); return deny("SERVICE_NOT_ALLOWED", checks);
       }
       pass("SERVICE_SCOPE");
