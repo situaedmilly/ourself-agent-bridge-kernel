@@ -17,10 +17,10 @@ export class MetamoatPolicyEngine {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
     this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
-    this.resolvePolicy = resolvePolicy || (async () => null);\n    this.consumeNonce = consumeNonce || (async () => false);
+    this.resolvePolicy = resolvePolicy || (async () => null);
+    this.consumeNonce = consumeNonce || (async () => false);
     this.clock = clock;
     this.maxClockSkewMs = maxClockSkewMs;
-    this.consumedNonces = new Map();
   }
 
   async evaluate(request) {
@@ -67,13 +67,18 @@ export class MetamoatPolicyEngine {
     }
     pass("AUTHORITY_SCOPE");
 
-    const policy = await this.resolvePolicy({
-      client_id: request.client_id,
-      principal_id: request.principal_id,
-      capability_id: request.capability_id,
-      operation_id: request.operation_id,
-      target: request.target
-    });
+    let policy;
+    try {
+      policy = await this.resolvePolicy({
+        client_id: request.client_id,
+        principal_id: request.principal_id,
+        capability_id: request.capability_id,
+        operation_id: request.operation_id,
+        target: request.target
+      });
+    } catch {
+      policy = null;
+    }
     if (!policy || policy.enabled !== true) { fail("SCOPE", "POLICY_NOT_ENABLED"); return deny("POLICY_NOT_ENABLED", checks); }
     const mode = policy.execution_mode || cap.runtime.mode;
     if (mode === "DISABLED") { fail("CAPABILITY", "CAPABILITY_DISABLED"); return deny("CAPABILITY_DISABLED", checks); }
@@ -88,8 +93,7 @@ export class MetamoatPolicyEngine {
       fail("TEMPORAL", "AUTHORIZATION_WINDOW_INVALID");
       return deny("AUTHORIZATION_WINDOW_INVALID", checks);
     }
-    if (this.consumedNonces.has(request.nonce)) { fail("TEMPORAL", "NONCE_REPLAY"); return deny("NONCE_REPLAY", checks); }
-    pass("TEMPORAL");
+    pass("TEMPORAL_WINDOW");
 
     const scope = policy.scope;
     if (!scope || typeof scope !== "object") { fail("SCOPE", "SCOPE_REQUIRED"); return deny("SCOPE_REQUIRED", checks); }
@@ -146,15 +150,49 @@ export class MetamoatPolicyEngine {
       pass("SERVICE_SCOPE");
     }
 
-    if (!policy.effect?.observer_id || policy.effect.independent !== true || !policy.effect.receipt_sink_id) {\n      fail("EFFECT", "INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED");\n      return deny("INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED", checks);\n    }\n    if (policy.effect.observer_id === request.actuator_id) {\n      fail("EFFECT", "ACTUATOR_CANNOT_SELF_VERIFY");\n      return deny("ACTUATOR_CANNOT_SELF_VERIFY", checks);\n    }\n    pass("EFFECT");\n    if (["mutating", "destructive", "external"].includes(cap.mutability) && (!policy.recovery?.plan_ref || policy.recovery.verified !== true)) {\n      fail("RECOVERY", "VERIFIED_RECOVERY_PLAN_REQUIRED");\n      return deny("VERIFIED_RECOVERY_PLAN_REQUIRED", checks);\n    }\n    pass("RECOVERY");\n    if (mode === "LOCAL_ONLY" && request.execution_context?.local !== true) {
+    if (mode === "LOCAL_ONLY" && request.execution_context?.local !== true) {
       fail("TARGET", "LOCAL_ONLY_CAPABILITY"); return deny("LOCAL_ONLY_CAPABILITY", checks);
     }
+
+    if (!policy.effect?.observer_id || policy.effect.independent !== true || !policy.effect.receipt_sink_id) {
+      fail("EFFECT", "INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED");
+      return deny("INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED", checks);
+    }
+    if (policy.effect.observer_id === request.actuator_id) {
+      fail("EFFECT", "ACTUATOR_CANNOT_SELF_VERIFY");
+      return deny("ACTUATOR_CANNOT_SELF_VERIFY", checks);
+    }
+    pass("EFFECT");
+
+    if (["mutating", "destructive", "external"].includes(cap.mutability) &&
+        (!policy.recovery?.plan_ref || policy.recovery.verified !== true)) {
+      fail("RECOVERY", "VERIFIED_RECOVERY_PLAN_REQUIRED");
+      return deny("VERIFIED_RECOVERY_PLAN_REQUIRED", checks);
+    }
+    pass("RECOVERY");
+
     if (request.parameters_digest !== sha256(stable(request.parameters || {}))) {
-      fail("CAPABILITY", "PARAMETERS_DIGEST_MISMATCH"); return deny("PARAMETERS_DIGEST_MISMATCH", checks);
+      fail("CAPABILITY", "PARAMETERS_DIGEST_MISMATCH");
+      return deny("PARAMETERS_DIGEST_MISMATCH", checks);
     }
     pass("PARAMETERS_BOUND");
 
-    let nonceAccepted = false;\n    try { nonceAccepted = await this.consumeNonce({ nonce: request.nonce, request_id: request.request_id, expires_at: request.expires_at }); }\n    catch { nonceAccepted = false; }\n    if (nonceAccepted !== true) { fail("TEMPORAL", "NONCE_REPLAY_OR_LEDGER_UNAVAILABLE"); return deny("NONCE_REPLAY_OR_LEDGER_UNAVAILABLE", checks); }\n    pass("NONCE_CONSUMED");
+    let nonceAccepted = false;
+    try {
+      nonceAccepted = await this.consumeNonce({
+        nonce: request.nonce,
+        request_id: request.request_id,
+        expires_at: request.expires_at
+      });
+    } catch {
+      nonceAccepted = false;
+    }
+    if (nonceAccepted !== true) {
+      fail("TEMPORAL", "NONCE_REPLAY_OR_LEDGER_UNAVAILABLE");
+      return deny("NONCE_REPLAY_OR_LEDGER_UNAVAILABLE", checks);
+    }
+    pass("NONCE_CONSUMED");
+
     const authorization_digest = sha256(stable({
       request_id: request.request_id,
       client_id: request.client_id,
