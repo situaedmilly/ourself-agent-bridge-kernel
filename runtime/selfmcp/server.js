@@ -24,6 +24,8 @@ function loadClients(raw) {
   try { parsed = JSON.parse(raw); } catch { throw new Error("SELFMCP_CLIENTS_JSON_INVALID"); }
   if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("SELFMCP_CLIENTS_EMPTY");
   const clients = new Map();
+  const principals = new Set();
+  const tokenHashes = new Set();
   for (const entry of parsed) {
     if (!entry || typeof entry.client_id !== "string" || !/^[a-z0-9][a-z0-9._-]{2,63}$/.test(entry.client_id)) {
       throw new Error("SELFMCP_CLIENT_ID_INVALID");
@@ -32,11 +34,16 @@ function loadClients(raw) {
       throw new Error("SELFMCP_PRINCIPAL_INVALID");
     }
     if (typeof entry.token !== "string" || entry.token.length < 32) throw new Error("SELFMCP_TOKEN_TOO_SHORT");
+    const tokenHash = sha256(entry.token);
     if (clients.has(entry.client_id)) throw new Error("SELFMCP_CLIENT_DUPLICATE");
+    if (principals.has(entry.principal)) throw new Error("SELFMCP_PRINCIPAL_DUPLICATE");
+    if (tokenHashes.has(tokenHash)) throw new Error("SELFMCP_TOKEN_DUPLICATE");
+    principals.add(entry.principal);
+    tokenHashes.add(tokenHash);
     clients.set(entry.client_id, {
       clientId: entry.client_id,
       principal: entry.principal,
-      tokenHash: sha256(entry.token),
+      tokenHash,
       enabled: entry.enabled !== false
     });
   }
@@ -272,6 +279,10 @@ export function createSELFMCPServer({
 
       const session = authorizedSession(req, client);
       if (!session) return json(res, 404, rpcError(message.id, -32001, "Session not found or not bound to authenticated client"));
+      if (req.headers["mcp-protocol-version"] !== session.protocolVersion) {
+        return json(res, 400, rpcError(message.id, -32600, "MCP-Protocol-Version header missing or mismatched"));
+      }
+      res.setHeader("mcp-protocol-version", session.protocolVersion);
       return await handleMessage(message, session, res, client);
     } catch (error) {
       const status = error.message === "REQUEST_TOO_LARGE" ? 413 :
