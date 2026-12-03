@@ -13,11 +13,11 @@ const stable = (value) => {
 const deny = (code, checks) => ({ decision: "DENY", code, checks, evaluated_at: new Date().toISOString() });
 
 export class MetamoatPolicyEngine {
-  constructor({ registry, verifyAuthorityDecision, resolvePolicy, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
+  constructor({ registry, verifyAuthorityDecision, resolvePolicy, consumeNonce, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
     this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
-    this.resolvePolicy = resolvePolicy || (async () => null);
+    this.resolvePolicy = resolvePolicy || (async () => null);\n    this.consumeNonce = consumeNonce || (async () => false);
     this.clock = clock;
     this.maxClockSkewMs = maxClockSkewMs;
     this.consumedNonces = new Map();
@@ -146,7 +146,7 @@ export class MetamoatPolicyEngine {
       pass("SERVICE_SCOPE");
     }
 
-    if (mode === "LOCAL_ONLY" && request.execution_context?.local !== true) {
+    if (!policy.effect?.observer_id || policy.effect.independent !== true || !policy.effect.receipt_sink_id) {\n      fail("EFFECT", "INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED");\n      return deny("INDEPENDENT_OBSERVER_OR_RECEIPT_SINK_REQUIRED", checks);\n    }\n    if (policy.effect.observer_id === request.actuator_id) {\n      fail("EFFECT", "ACTUATOR_CANNOT_SELF_VERIFY");\n      return deny("ACTUATOR_CANNOT_SELF_VERIFY", checks);\n    }\n    pass("EFFECT");\n    if (["mutating", "destructive", "external"].includes(cap.mutability) && (!policy.recovery?.plan_ref || policy.recovery.verified !== true)) {\n      fail("RECOVERY", "VERIFIED_RECOVERY_PLAN_REQUIRED");\n      return deny("VERIFIED_RECOVERY_PLAN_REQUIRED", checks);\n    }\n    pass("RECOVERY");\n    if (mode === "LOCAL_ONLY" && request.execution_context?.local !== true) {
       fail("TARGET", "LOCAL_ONLY_CAPABILITY"); return deny("LOCAL_ONLY_CAPABILITY", checks);
     }
     if (request.parameters_digest !== sha256(stable(request.parameters || {}))) {
@@ -154,7 +154,7 @@ export class MetamoatPolicyEngine {
     }
     pass("PARAMETERS_BOUND");
 
-    this.consumedNonces.set(request.nonce, now);
+    let nonceAccepted = false;\n    try { nonceAccepted = await this.consumeNonce({ nonce: request.nonce, request_id: request.request_id, expires_at: request.expires_at }); }\n    catch { nonceAccepted = false; }\n    if (nonceAccepted !== true) { fail("TEMPORAL", "NONCE_REPLAY_OR_LEDGER_UNAVAILABLE"); return deny("NONCE_REPLAY_OR_LEDGER_UNAVAILABLE", checks); }\n    pass("NONCE_CONSUMED");
     const authorization_digest = sha256(stable({
       request_id: request.request_id,
       client_id: request.client_id,
