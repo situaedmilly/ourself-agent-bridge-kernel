@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "registryId": "OSOS_ADMISSION_TRUST_REGISTRY",
+  "defaultDecision": "DENY",
+  "issuers": []
+}

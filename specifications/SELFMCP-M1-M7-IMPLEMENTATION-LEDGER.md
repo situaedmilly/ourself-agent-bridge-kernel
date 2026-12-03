@@ -6,7 +6,7 @@ This ledger distinguishes source changes from executed tests, constitutional aut
 
 ## M1 — MCP transport
 
-**Source state: IMPLEMENTED IN BRANCH; NOT EXECUTED HERE**
+**Source state: IMPLEMENTED IN BRANCH; TARGETED TRANSPORT TEST PASSED**
 
 - Added a Node-native Streamable HTTP endpoint at `POST /mcp`.
 - Added initialize negotiation, server identity, session response header, initialized notification handling, ping, tools/list, tools/call, and session DELETE.
@@ -16,7 +16,7 @@ This ledger distinguishes source changes from executed tests, constitutional aut
 
 ## M2 — Client identity
 
-**Source state: IMPLEMENTED IN BRANCH; NOT EXECUTED HERE**
+**Source state: IMPLEMENTED IN BRANCH; TARGETED IDENTITY TEST PASSED**
 
 - Client registry is supplied through `SELFMCP_CLIENTS_JSON`.
 - Each client has a distinct client_id, principal binding, token hash, and enabled state.
@@ -37,7 +37,7 @@ Limit: v0.1 uses protected environment configuration. A managed enrollment, rota
 
 ## M4 — OSOS / OURSELFd authority integration
 
-**STATE: SOURCE BASELINE EXISTS; MULTI-PRINCIPAL CONSTITUTIONAL ADMISSION NOT IMPLEMENTED OR VERIFIED**
+**STATE: FAIL-CLOSED VERIFIER MODULE IMPLEMENTED AND TESTED; OSOS SOURCE INTEGRATION NOT IMPLEMENTED OR VERIFIED**
 
 Repository reconciliation corrected the earlier tree statement: current `main` does contain `runtime/ourselfd/core.js`, `runtime/ourselfd/daemon.js`, and `contracts/ourselfd-capabilities.v0.1.json`. It does not contain `contracts/ourselfd-capabilities.v0.2.json` or the later residence evaluator.
 
@@ -51,11 +51,11 @@ The current `main` OURSELFd implementation is not yet an OSOS-backed multi-princ
 
 The older M4 branch's bounded-birth script starts a child process on a CI runner and explicitly records `target_machine_residence: NOT_PROVEN` and `observation_scope: GITHUB_ACTIONS_RUNNER`. Its recontact evaluator checks the supplied evidence graph; it does not independently observe the target Mac/Pi/host. This is useful test scaffolding, not OURSELF machine-residence proof.
 
-SELFMCP will not impersonate AgentBridge, reuse its credential, or synthesize OSOS approval. M4 requires a reviewed OSOS decision interface and principal registry, fail-closed capability resolution, explicit admission references, and tests proving the existing AgentBridge path remains unchanged.
+SELFMCP will not impersonate AgentBridge, reuse its credential, or synthesize OSOS approval. A standalone Ed25519 decision verifier now exists at runtime/ourselfd/osos-admission.js and has 23 passing tests using ephemeral in-memory test keys. The combined SELFMCP transport and M4 verifier target run passed 28/28 tests. It validates a pinned registry handle, exact request scope, audience, policy version, temporal validity, key/decision/policy revocation, and atomic JTI/idempotency consumption. It also derives client and principal identity from the authenticated server-side client binding. It is not wired into the MCP server or an actuator. The canonical OSOS repository inspected on 2026-12-03 contains only constitutional documentation and no runtime decision service, principal registry, signing-key source, trust-registry pin, or revocation interface. The populated historical OURSELFd issuer is AgentBridge-scoped and is explicitly excluded. See SELFMCP-M4-OSOS-TRUST-ROOT-DISCOVERY.md. M4 remains open until the actual OSOS authority preimage exists and a real OSOS-issued decision is verified.
 
 ## M5 — Session isolation and revocation
 
-**Source state: IMPLEMENTED IN BRANCH; NOT EXECUTED HERE**
+**Source state: IMPLEMENTED IN BRANCH; TARGETED DISCOVERY TEST PASSED**
 
 - Opaque high-entropy session IDs.
 - Session binding to authenticated client_id and principal.
@@ -91,15 +91,19 @@ Compatibility must be qualified per actual product and version; a shared MCP end
 
 ## Test execution status
 
-Tests authored: `test/selfmcp-server.test.js`.
+Tests authored: test/selfmcp-server.test.js and test/osos-admission.test.js.
 
-**Execution result: NOT RUN.** The available GitHub file operations can commit and retrieve source, but do not execute the repository's Node test suite. No CI workflow was triggered.
+**Targeted SELFMCP + M4 execution:** 28 passed, 0 failed on the Mac (23 M4 request/verifier tests plus 5 existing transport/session tests).
+
+**Full repository suite:** 509 passed, 58 failed of 567 tests. All 58 failures are dependency-startup failures because @supabase/supabase-js is absent from the available node_modules tree; failures occur while importing tools/friendship_lab.js before the affected test assertions. The worktree did not install or mutate package dependencies.
+
+No GitHub Actions workflow was triggered.
 
 ## Current honest status
 
 - Branch source implementation: M1, M2, M3 initial safe projection, M5.
-- Tests: authored, not executed.
-- M4: existing OURSELFd source baseline identified; OSOS-backed multi-principal admission remains unimplemented/unverified.
+- Tests: targeted M1–M5 transport/session tests and M4 verifier tests executed; full repository suite partially blocked by missing Supabase SDK dependency.
+- M4: OURSELFd source baseline identified; fail-closed OSOS decision verifier and SELFMCP request builder implemented and tested (23/0) with ephemeral fixtures; OSOS runtime authority source not found; verifier not integrated; real OSOS-backed multi-principal admission remains unimplemented/unverified.
 - M6: upstream JSON persistence/recontact exists; integrity chain and SELFMCP-to-OSOS receipt lineage remain unimplemented.
 - M7: not qualified; requires M4/M6 and actual independent client sessions.
 - Deployment: not performed.

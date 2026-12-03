@@ -1,6 +1,6 @@
 # SELFMCP M4 — OSOS admission interface v0.1
 
-Status: DESIGN CONTRACT ONLY / NOT IMPLEMENTED / NOT AN AUTHORITY GRANT
+Status: DESIGN CONTRACT + FAIL-CLOSED VERIFIER MODULE IMPLEMENTED / OSOS SOURCE INTEGRATION NOT IMPLEMENTED / NOT AN AUTHORITY GRANT
 
 ## Purpose
 
@@ -44,6 +44,7 @@ No caller-supplied role, provider name, principal label, tool annotation, or cli
 
 A signed decision must bind, at minimum:
 
+- `issuer`: OSOS issuer identity resolved by the independently pinned registry;
 - `decision_id`;
 - `decision`: `ADMIT` or `DENY`;
 - `request_id`;
@@ -54,6 +55,8 @@ A signed decision must bind, at minimum:
 - `policy_version`;
 - `issued_at`, `not_before`, and `expires_at`;
 - `jti`: globally unique decision identifier for replay detection;
+- `idempotency_key`: exact request retry identity;
+- `context_refs_digest`: digest of the request context reference list;
 - `key_id` and signature algorithm identifier;
 - `signature`.
 
@@ -137,3 +140,43 @@ The receipt must be integrity-verifiable and independently recontactable. A plai
 M4 is complete only when the verifier and OSOS decision interface are implemented, the tests above pass, the existing AgentBridge path is regression-tested, and a read-only end-to-end admission is witnessed with a real OSOS-issued decision.
 
 Until then: `OSOS_ADMISSION = NOT_IMPLEMENTED`, `INDEPENDENT_MCP_ACTUATION = NOT_ADMITTED`, and `M4 = OPEN`.
+
+
+## Implementation delta — 2026-12-03
+
+A standalone verifier module now exists at runtime/ourselfd/osos-admission.js. It is deliberately not wired into the MCP actuator path because the inspected OSOS repository does not contain an admission service, principal registry, signing-key source, or revocation service.
+
+Implemented verifier behavior:
+- Validates the exact OSOS trust-registry schema and verifies the raw registry bytes against an independently supplied SHA-256 pin.
+- Produces a non-forgeable, immutable in-process pinned-registry handle; a caller-created registry/hash object is rejected.
+- The companion SELFMCP request builder at runtime/selfmcp/admission-request.js derives clientId and principalId only from the authenticated server-side client object. The OURSELFd verifier does not accept caller identity claims as an authority source.
+- Binds request ID, client ID, principal ID, capability, operation, canonical target reference, argument digest, audience, policy version, idempotency key, and context-reference digest.
+- Verifies Ed25519 over a deterministic key-sorted JSON representation.
+- Checks issuer scope, key validity, expiry, not-before, bounded lifetime, audience, accepted policy version, current key/decision/policy revocation, and atomic JTI/idempotency consumption.
+- Returns a verified decision result with actuationPerformed=false; this module does not actuate.
+
+The wire representation uses camelCase fields. issuer and idempotencyKey are explicitly included in the signed decision envelope. contextRefsDigest binds the request contextRefs array. The decision issuedAt must not predate requestedAt beyond the configured clock-skew allowance.
+
+getRevocationStatus must return current booleans keyRevoked, decisionRevoked, and policyVersionAccepted. consumeJti must provide an atomic, durable one-time consume operation that rejects JTI replay and conflicting idempotency reuse. Missing callbacks fail closed.
+
+### Test evidence
+
+test/osos-admission.test.js uses a newly generated ephemeral Ed25519 key pair in process memory only. It does not persist or register that key, and it is not an OSOS production key. These tests establish verifier mechanics only, not OSOS authority or integration.
+
+### Trust-root discovery result
+
+See SELFMCP-M4-OSOS-TRUST-ROOT-DISCOVERY.md. The inspected OSOS repository currently contains constitutional documentation but no runtime authority service. The historical populated OURSELFd registry entry is an AgentBridge issuer scoped to CREATE_LOCAL_WITNESS; it is not reused. The GBTSELF trust registry is a separate authority domain and is not reused.
+
+Therefore the implementation state is now VERIFIER_MODULE_IMPLEMENTED_TESTED, while OSOS_DECISION_SOURCE = NOT_FOUND, OSOS_TRUST_REGISTRY = NOT_FOUND, OSOS_REVOCATION_SOURCE = NOT_FOUND, M4 = OPEN, and INDEPENDENT_MCP_ACTUATION = NOT_ADMITTED.
+
+The M4 acceptance boundary above remains unchanged. A passing ephemeral-key verifier test is not a real OSOS-issued decision.
+
+
+## Machine-readable M4 wire schemas
+
+- SELFMCP admission request: specifications/SELFMCP-M4-OSOS-ADMISSION-REQUEST.schema.json
+- OSOS signed decision envelope: specifications/SELFMCP-M4-OSOS-DECISION-ENVELOPE.schema.json
+- OSOS trust registry: specifications/SELFMCP-M4-OSOS-TRUST-REGISTRY.schema.json
+- Empty deny-only registry template: specifications/OSOS-TRUST-REGISTRY-EMPTY-DENY-TEMPLATE.json
+
+Verifier temporal ceilings for v0.1 are fixed at a maximum 300-second decision lifetime and maximum 30-second clock skew. A decision issued before its request beyond the configured skew is rejected. These are verifier safety ceilings, not a substitute for OSOS policy.
