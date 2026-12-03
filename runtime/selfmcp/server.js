@@ -165,7 +165,7 @@ export function createSELFMCPServer({
     const params = message.params && typeof message.params === "object" ? message.params : {};
 
     if (message.method === "initialize") {
-      if (session) return json(res, 400, rpcError(id, -32600, "Session already initialized"));
+      if (session?.sessionId) return json(res, 400, rpcError(id, -32600, "Session already initialized"));
       const requested = params.protocolVersion;
       const protocolVersion = requested === PROTOCOL_VERSION ? requested : PROTOCOL_VERSION;
       const clientInfo = params.clientInfo && typeof params.clientInfo === "object" ? params.clientInfo : {};
