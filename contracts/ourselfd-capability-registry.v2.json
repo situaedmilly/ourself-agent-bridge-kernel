@@ -249,8 +249,16 @@
       "adapter": {
         "adapter_id": "CREATE_LOCAL_WITNESS",
         "compatibility": true,
-        "implementation_binding": "INJECT_EXISTING_ADAPTER",
-        "replace_existing": false
+        "implementation_binding": "EXISTING_GBTSELF_ACTION_BRIDGE_ADAPTER",
+        "source_worktree": "/Users/millysituated/RUORA-worktrees/gbtself-action-bridge-001/",
+        "service_identity": "com.ourself.core.ourselfd",
+        "known_local_endpoint": "http://127.0.0.1:49376",
+        "action_route": "POST /v1/actions",
+        "recontact_route": "POST /v1/recontact",
+        "actuator_id": "filesystem.create_witness",
+        "observer_id": "filesystem.observe_witness",
+        "replace_existing": false,
+        "candidate_binding_state": "NOT_CONNECTED"
       },
       "policy": {
         "local_runtime_identity_required": true,
