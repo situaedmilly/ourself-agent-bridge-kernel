@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import path from "node:path";
-import { CapabilityRegistry } from "../runtime/ourselfd/capability-registry.js";
+import { CapabilityRegistry, CapabilityLifecycle } from "../runtime/ourselfd/capability-registry.js";
 import { MetamoatPolicyEngine } from "../runtime/ourselfd/metamoat-policy-engine.js";
 
 const digest = (value) => crypto.createHash("sha256").update(value).digest("hex");
@@ -103,4 +103,14 @@ test("nonce replay is rejected after a successful admission evaluation", async (
   const replay = await engine.evaluate(request);
   assert.equal(replay.decision, "DENY");
   assert.equal(replay.code, "NONCE_REPLAY_OR_LEDGER_UNAVAILABLE");
+});
+
+test("capability lifecycle rejects skipped states and requires evidence at every transition", () => {
+  const lifecycle = new CapabilityLifecycle({ capabilityId: "repo.read", requestId: "lifecycle-1" });
+  assert.throws(() => lifecycle.advance("AVAILABLE", { health: "ok" }), /LIFECYCLE_TRANSITION_INVALID/);
+  assert.throws(() => lifecycle.advance("CONFIGURED", {}), /LIFECYCLE_EVIDENCE_REQUIRED/);
+  lifecycle.advance("CONFIGURED", { schema_digest: "abc" });
+  lifecycle.advance("AVAILABLE", { actuator_health: "READY" });
+  assert.equal(lifecycle.snapshot().state, "AVAILABLE");
+  assert.throws(() => lifecycle.advance("ACTUATED", { receipt: "x" }), /LIFECYCLE_TRANSITION_INVALID/);
 });
