@@ -1,0 +1,152 @@
+import crypto from "node:crypto";
+import path from "node:path";
+
+const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
+const stable = (value) => {
+  if (Array.isArray(value)) return `[${value.map(stable).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(",")}}`;
+  }
+  return JSON.stringify(value);
+};
+const deny = (code, checks) => ({ decision: "DENY", code, checks, evaluated_at: new Date().toISOString() });
+
+export class MetamoatPolicyEngine {
+  constructor({ registry, verifyAuthorityDecision, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
+    if (!registry) throw new Error("REGISTRY_REQUIRED");
+    this.registry = registry;
+    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
+    this.clock = clock;
+    this.maxClockSkewMs = maxClockSkewMs;
+    this.consumedNonces = new Map();
+  }
+
+  async evaluate(request) {
+    const checks = [];
+    const pass = (name, detail = "PASS") => checks.push({ moat: name, result: detail });
+    const fail = (name, code) => checks.push({ moat: name, result: "DENY", code });
+
+    if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);
+    const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision"];
+    for (const key of required) {
+      if (request[key] === undefined || request[key] === null || request[key] === "") {
+        fail("IDENTITY", `FIELD_REQUIRED:${key}`);
+        return deny("REQUEST_INCOMPLETE", checks);
+      }
+    }
+
+    const cap = this.registry.get(request.capability_id);
+    if (!cap) { fail("CAPABILITY", "CAPABILITY_NOT_REGISTERED"); return deny("CAPABILITY_NOT_REGISTERED", checks); }
+    if (!cap.operations.includes(request.operation_id)) { fail("CAPABILITY", "OPERATION_NOT_REGISTERED"); return deny("OPERATION_NOT_REGISTERED", checks); }
+    pass("CAPABILITY");
+
+    const mode = cap.runtime.mode;
+    if (mode === "DISABLED") { fail("CAPABILITY", "CAPABILITY_DISABLED"); return deny("CAPABILITY_DISABLED", checks); }
+    if (!cap.runtime.available) { fail("CAPABILITY", "ACTUATOR_UNAVAILABLE"); return deny("ACTUATOR_UNAVAILABLE", checks); }
+
+    const identity = request.identity_binding;
+    if (!identity || identity.client_id !== request.client_id || identity.principal_id !== request.principal_id ||
+        identity.runtime_id !== request.runtime_id || identity.host_id !== request.host_id ||
+        identity.session_id !== request.session_id || identity.verified !== true) {
+      fail("IDENTITY", "IDENTITY_BINDING_INVALID");
+      return deny("IDENTITY_BINDING_INVALID", checks);
+    }
+    pass("IDENTITY");
+
+    let authorityValid = false;
+    try { authorityValid = await this.verifyAuthorityDecision(request.authority_decision, request); }
+    catch { authorityValid = false; }
+    if (!authorityValid) { fail("AUTHORITY", "OSOS_DECISION_UNVERIFIED"); return deny("OSOS_DECISION_UNVERIFIED", checks); }
+    pass("AUTHORITY");
+
+    const decision = request.authority_decision;
+    if (decision.decision !== "ADMIT" || decision.client_id !== request.client_id ||
+        decision.principal_id !== request.principal_id || decision.capability_id !== request.capability_id ||
+        decision.operation_id !== request.operation_id || decision.target_ref !== request.target.ref ||
+        decision.audience !== request.runtime_id || decision.request_id !== request.request_id) {
+      fail("AUTHORITY", "OSOS_DECISION_SCOPE_MISMATCH");
+      return deny("OSOS_DECISION_SCOPE_MISMATCH", checks);
+    }
+    pass("AUTHORITY_SCOPE");
+
+    const now = this.clock();
+    const issued = Date.parse(request.issued_at);
+    const expires = Date.parse(request.expires_at);
+    if (!Number.isFinite(issued) || !Number.isFinite(expires) || issued > now + this.maxClockSkewMs ||
+        expires <= now || expires <= issued || expires - issued > 5 * 60_000) {
+      fail("TEMPORAL", "AUTHORIZATION_WINDOW_INVALID");
+      return deny("AUTHORIZATION_WINDOW_INVALID", checks);
+    }
+    if (this.consumedNonces.has(request.nonce)) { fail("TEMPORAL", "NONCE_REPLAY"); return deny("NONCE_REPLAY", checks); }
+    pass("TEMPORAL");
+
+    const scope = request.scope;
+    if (!scope || typeof scope !== "object") { fail("SCOPE", "SCOPE_REQUIRED"); return deny("SCOPE_REQUIRED", checks); }
+    if (cap.family === "repository" || cap.family === "file" || cap.family === "filesystem") {
+      if (typeof request.target.path !== "string" || !Array.isArray(scope.allowed_roots) || scope.allowed_roots.length === 0) {
+        fail("TARGET", "PATH_SCOPE_REQUIRED"); return deny("PATH_SCOPE_REQUIRED", checks);
+      }
+      const target = path.resolve(request.target.path);
+      const roots = scope.allowed_roots.map((root) => path.resolve(root));
+      const within = roots.some((root) => {
+        const relative = path.relative(root, target);
+        return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
+      });
+      if (!within) { fail("SCOPE", "TARGET_OUTSIDE_AUTHORIZED_ROOT"); return deny("TARGET_OUTSIDE_AUTHORIZED_ROOT", checks); }
+      if (request.target.follow_symlinks === true && scope.allow_symlinks !== true) {
+        fail("SCOPE", "SYMLINK_TRAVERSAL_DENIED"); return deny("SYMLINK_TRAVERSAL_DENIED", checks);
+      }
+      pass("TARGET_SCOPE");
+    } else if (cap.family === "shell" || cap.family === "process") {
+      if (!scope.executable_allowlist?.includes(request.target.executable) ||
+          !Array.isArray(request.parameters?.argv) ||
+          request.parameters.argv.some((arg) => typeof arg !== "string")) {
+        fail("SCOPE", "EXECUTABLE_OR_ARGV_NOT_ALLOWED"); return deny("EXECUTABLE_OR_ARGV_NOT_ALLOWED", checks);
+      }
+      if (request.parameters.shell === true) { fail("SCOPE", "SHELL_INTERPOLATION_DENIED"); return deny("SHELL_INTERPOLATION_DENIED", checks); }
+      pass("EXECUTION_SCOPE");
+    } else if (cap.family === "network") {
+      if (!scope.allowed_destinations?.includes(request.target.destination) ||
+          !scope.allowed_protocols?.includes(request.target.protocol)) {
+        fail("SCOPE", "NETWORK_DESTINATION_NOT_ALLOWED"); return deny("NETWORK_DESTINATION_NOT_ALLOWED", checks);
+      }
+      pass("NETWORK_SCOPE");
+    } else if (cap.family === "service") {
+      if (!scope.allowed_services?.includes(request.target.service_id)) {
+        fail("SCOPE", "SERVICE_NOT_ALLOWED"); return deny("SERVICE_NOT_ALLOWED", checks);
+      }
+      pass("SERVICE_SCOPE");
+    }
+
+    if (mode === "LOCAL_ONLY" && request.execution_context?.local !== true) {
+      fail("TARGET", "LOCAL_ONLY_CAPABILITY"); return deny("LOCAL_ONLY_CAPABILITY", checks);
+    }
+    if (request.parameters_digest !== sha256(stable(request.parameters || {}))) {
+      fail("CAPABILITY", "PARAMETERS_DIGEST_MISMATCH"); return deny("PARAMETERS_DIGEST_MISMATCH", checks);
+    }
+    pass("PARAMETERS_BOUND");
+
+    this.consumedNonces.set(request.nonce, now);
+    const authorization_digest = sha256(stable({
+      request_id: request.request_id,
+      client_id: request.client_id,
+      principal_id: request.principal_id,
+      capability_id: request.capability_id,
+      operation_id: request.operation_id,
+      target: request.target,
+      parameters_digest: request.parameters_digest,
+      authority_decision_id: decision.decision_id,
+      nonce: request.nonce
+    }));
+    return {
+      decision: "ADMIT",
+      code: "POLICY_CHECKS_PASSED",
+      capability_id: request.capability_id,
+      operation_id: request.operation_id,
+      authorization_digest,
+      checks,
+      evaluated_at: new Date(now).toISOString(),
+      note: "Admission decision only. No dispatch, actuation, effect verification, or receipt is implied."
+    };
+  }
+}
