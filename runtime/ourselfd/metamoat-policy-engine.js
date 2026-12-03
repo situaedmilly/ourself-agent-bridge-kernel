@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import path from "node:path";
+import fs from "node:fs/promises";
 
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const stable = (value) => {
@@ -12,10 +13,10 @@ const stable = (value) => {
 const deny = (code, checks) => ({ decision: "DENY", code, checks, evaluated_at: new Date().toISOString() });
 
 export class MetamoatPolicyEngine {
-  constructor({ registry, verifyAuthorityDecision, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
+  constructor({ registry, verifyAuthorityDecision, resolvePolicy, clock = () => Date.now(), maxClockSkewMs = 30_000 } = {}) {
     if (!registry) throw new Error("REGISTRY_REQUIRED");
     this.registry = registry;
-    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);
+    this.verifyAuthorityDecision = verifyAuthorityDecision || (async () => false);\n    this.resolvePolicy = resolvePolicy || (async () => null);
     this.clock = clock;
     this.maxClockSkewMs = maxClockSkewMs;
     this.consumedNonces = new Map();
@@ -80,7 +81,7 @@ export class MetamoatPolicyEngine {
     if (this.consumedNonces.has(request.nonce)) { fail("TEMPORAL", "NONCE_REPLAY"); return deny("NONCE_REPLAY", checks); }
     pass("TEMPORAL");
 
-    const scope = request.scope;
+    const scope = policy.scope;
     if (!scope || typeof scope !== "object") { fail("SCOPE", "SCOPE_REQUIRED"); return deny("SCOPE_REQUIRED", checks); }
     if (cap.family === "repository" || cap.family === "file" || cap.family === "filesystem") {
       if (typeof request.target.path !== "string" || !Array.isArray(scope.allowed_roots) || scope.allowed_roots.length === 0) {
@@ -89,16 +90,16 @@ export class MetamoatPolicyEngine {
       const target = path.resolve(request.target.path);
       const roots = scope.allowed_roots.map((root) => path.resolve(root));
       const within = roots.some((root) => {
-        const relative = path.relative(root, target);
+        const relative = path.relative(root, realTarget);
         return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative));
       });
       if (!within) { fail("SCOPE", "TARGET_OUTSIDE_AUTHORIZED_ROOT"); return deny("TARGET_OUTSIDE_AUTHORIZED_ROOT", checks); }
-      if (request.target.follow_symlinks === true && scope.allow_symlinks !== true) {
+      if (realTarget !== target && scope.allow_symlinks !== true) {
         fail("SCOPE", "SYMLINK_TRAVERSAL_DENIED"); return deny("SYMLINK_TRAVERSAL_DENIED", checks);
       }
       pass("TARGET_SCOPE");
     } else if (cap.family === "shell" || cap.family === "process") {
-      if (!scope.executable_allowlist?.includes(request.target.executable) ||
+      if (!policy.scope?.executable_allowlist?.includes(request.target.executable) ||
           !Array.isArray(request.parameters?.argv) ||
           request.parameters.argv.some((arg) => typeof arg !== "string")) {
         fail("SCOPE", "EXECUTABLE_OR_ARGV_NOT_ALLOWED"); return deny("EXECUTABLE_OR_ARGV_NOT_ALLOWED", checks);
@@ -112,7 +113,7 @@ export class MetamoatPolicyEngine {
       }
       pass("NETWORK_SCOPE");
     } else if (cap.family === "service") {
-      if (!scope.allowed_services?.includes(request.target.service_id)) {
+      if (!policy.scope?.allowed_services?.includes(request.target.service_id)) {
         fail("SCOPE", "SERVICE_NOT_ALLOWED"); return deny("SERVICE_NOT_ALLOWED", checks);
       }
       pass("SERVICE_SCOPE");
