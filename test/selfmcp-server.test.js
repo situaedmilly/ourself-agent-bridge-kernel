@@ -27,7 +27,7 @@ async function post(base, token, body, sessionId) {
       authorization: "Bearer " + token,
       "content-type": "application/json",
       accept: "application/json, text/event-stream",
-      ...(sessionId ? { "mcp-session-id": sessionId } : {})
+      ...(sessionId ? { "mcp-session-id": sessionId, "mcp-protocol-version": "2025-03-26" } : {})
     },
     body: JSON.stringify(body)
   });
