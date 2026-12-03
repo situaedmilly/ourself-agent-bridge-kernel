@@ -64,7 +64,7 @@ test("M2/M5: initialize creates identity-bound session; another client cannot re
     assert.equal(spoofed.status, 404);
 
     const notification = await post(base, tokenA, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
-    assert.equal(notification.status, 200);
+    assert.equal(notification.status, 202);
 
     const ping = await post(base, tokenA, { jsonrpc: "2.0", id: 3, method: "ping" }, sessionId);
     assert.equal(ping.status, 200);
@@ -118,5 +118,30 @@ test("M5: session deletion revokes the session", async () => {
     assert.equal(deleted.status, 204);
     const after = await post(base, tokenA, { jsonrpc: "2.0", id: 2, method: "ping" }, sessionId);
     assert.equal(after.status, 404);
+  } finally { await service.stop(); }
+});
+
+test("M5: expired sessions cannot be revived by activity", async () => {
+  let currentTime = 1000;
+  const service = createSELFMCPServer({
+    clients: new Map([
+      ["client-a", { clientId: "client-a", principal: "principal:a", tokenHash: hash(tokenA), enabled: true }]
+    ]),
+    host: "127.0.0.1",
+    port: 0,
+    now: () => currentTime,
+    sessionTtlMs: 100
+  });
+  const started = await service.start();
+  const base = "http://127.0.0.1:" + started.port;
+  try {
+    const init = await post(base, tokenA, {
+      jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1" } }
+    });
+    const sessionId = init.headers.get("mcp-session-id");
+    currentTime = 1200;
+    const expired = await post(base, tokenA, { jsonrpc: "2.0", id: 2, method: "ping" }, sessionId);
+    assert.equal(expired.status, 404);
   } finally { await service.stop(); }
 });
