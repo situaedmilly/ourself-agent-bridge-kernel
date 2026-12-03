@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.ourself.thirdeye-six-primitives-live</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/millysituated/.nvm/versions/node/v22.17.1/bin/node</string>
+    <string>runtime/thirdeye-six-primitives/launch-live.mjs</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/millysituated/OURSELF/ourself-agent-bridge-kernel</string>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>THIRDEYE_MORPH_PORT</key>
+    <string>49322</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/millysituated/Library/Logs/OURSELF/thirdeye-six-primitives-live.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/millysituated/Library/Logs/OURSELF/thirdeye-six-primitives-live.err.log</string>
+</dict>
+</plist>
