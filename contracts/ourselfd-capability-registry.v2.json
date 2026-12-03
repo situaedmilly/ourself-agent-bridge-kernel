@@ -1,0 +1,278 @@
+{
+  "schema_version": "2.0.0",
+  "authority_model": "OSOS_DECISION_REQUIRED",
+  "default_state": "DECLARED",
+  "lifecycle": [
+    "DECLARED",
+    "CONFIGURED",
+    "AVAILABLE",
+    "AUTHORIZED",
+    "ADMITTED",
+    "DISPATCHED",
+    "ACTUATED",
+    "EFFECT_VERIFIED",
+    "RECORDED"
+  ],
+  "non_collapse": [
+    "DECLARED != CONFIGURED",
+    "CONFIGURED != AVAILABLE",
+    "AVAILABLE != AUTHORIZED",
+    "AUTHORIZED != ADMITTED",
+    "ADMITTED != DISPATCHED",
+    "DISPATCHED != ACTUATED",
+    "ACTUATED != EFFECT_VERIFIED",
+    "EFFECT_VERIFIED != RECORDED"
+  ],
+  "capabilities": {
+    "shell.execute": {
+      "family": "shell",
+      "mutability": "mutating",
+      "risk": "critical",
+      "default_mode": "DISABLED",
+      "operations": [
+        "command.execute"
+      ],
+      "policy": {
+        "executable_allowlist_required": true,
+        "argument_schema_required": true,
+        "no_shell_interpolation": true,
+        "working_directory_scope_required": true,
+        "environment_allowlist_required": true,
+        "timeout_required": true,
+        "resource_limits_required": true
+      }
+    },
+    "process.start": {
+      "family": "process",
+      "mutability": "mutating",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "process.launch"
+      ],
+      "policy": {
+        "executable_allowlist_required": true,
+        "argument_schema_required": true,
+        "environment_allowlist_required": true,
+        "lifecycle_owner_required": true
+      }
+    },
+    "process.stop": {
+      "family": "process",
+      "mutability": "mutating",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "process.terminate"
+      ],
+      "policy": {
+        "process_identity_required": true,
+        "owner_match_required": true,
+        "grace_period_required": true
+      }
+    },
+    "repo.read": {
+      "family": "repository",
+      "mutability": "read",
+      "risk": "low",
+      "default_mode": "LOCAL_ONLY",
+      "operations": [
+        "repo.read_file",
+        "repo.list"
+      ],
+      "policy": {
+        "repository_binding_required": true,
+        "worktree_scope_required": true
+      }
+    },
+    "repo.write": {
+      "family": "repository",
+      "mutability": "mutating",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "repo.write_file"
+      ],
+      "policy": {
+        "repository_binding_required": true,
+        "worktree_scope_required": true,
+        "protected_branch_policy_required": true,
+        "diff_receipt_required": true
+      }
+    },
+    "repo.commit": {
+      "family": "repository",
+      "mutability": "mutating",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "repo.commit"
+      ],
+      "policy": {
+        "repository_binding_required": true,
+        "branch_policy_required": true,
+        "provenance_required": true,
+        "explicit_commit_policy_required": true
+      }
+    },
+    "repo.diff": {
+      "family": "repository",
+      "mutability": "read",
+      "risk": "low",
+      "default_mode": "LOCAL_ONLY",
+      "operations": [
+        "repo.diff"
+      ],
+      "policy": {
+        "repository_binding_required": true,
+        "worktree_scope_required": true
+      }
+    },
+    "file.read": {
+      "family": "file",
+      "mutability": "read",
+      "risk": "low",
+      "default_mode": "LOCAL_ONLY",
+      "operations": [
+        "file.read"
+      ],
+      "policy": {
+        "filesystem_scope_required": true,
+        "symlink_policy_required": true
+      }
+    },
+    "file.write": {
+      "family": "file",
+      "mutability": "mutating",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "file.create",
+        "file.replace"
+      ],
+      "policy": {
+        "filesystem_scope_required": true,
+        "symlink_policy_required": true,
+        "overwrite_policy_required": true,
+        "size_limit_required": true,
+        "prestate_required": true
+      }
+    },
+    "file.delete": {
+      "family": "file",
+      "mutability": "destructive",
+      "risk": "critical",
+      "default_mode": "DISABLED",
+      "operations": [
+        "file.delete"
+      ],
+      "policy": {
+        "filesystem_scope_required": true,
+        "symlink_policy_required": true,
+        "destructive_authorization_required": true,
+        "prestate_required": true,
+        "recovery_plan_required": true
+      }
+    },
+    "filesystem.inspect": {
+      "family": "filesystem",
+      "mutability": "read",
+      "risk": "medium",
+      "default_mode": "LOCAL_ONLY",
+      "operations": [
+        "filesystem.stat",
+        "filesystem.enumerate"
+      ],
+      "policy": {
+        "root_scope_required": true,
+        "no_escape_required": true,
+        "symlink_policy_required": true
+      }
+    },
+    "filesystem.manage": {
+      "family": "filesystem",
+      "mutability": "mutating",
+      "risk": "critical",
+      "default_mode": "DISABLED",
+      "operations": [
+        "filesystem.mkdir",
+        "filesystem.rename",
+        "filesystem.chmod"
+      ],
+      "policy": {
+        "root_scope_required": true,
+        "no_escape_required": true,
+        "protected_locations_required": true,
+        "operation_specific_policy_required": true
+      }
+    },
+    "network.connect": {
+      "family": "network",
+      "mutability": "external",
+      "risk": "high",
+      "default_mode": "DISABLED",
+      "operations": [
+        "network.connect"
+      ],
+      "policy": {
+        "destination_allowlist_required": true,
+        "protocol_allowlist_required": true,
+        "port_policy_required": true,
+        "egress_limits_required": true
+      }
+    },
+    "service.manage": {
+      "family": "service",
+      "mutability": "mutating",
+      "risk": "critical",
+      "default_mode": "DISABLED",
+      "operations": [
+        "service.start",
+        "service.stop",
+        "service.restart"
+      ],
+      "policy": {
+        "service_identity_required": true,
+        "owner_required": true,
+        "lifecycle_policy_required": true,
+        "health_observation_required": true
+      }
+    },
+    "local.witness.create": {
+      "family": "compatibility",
+      "mutability": "local",
+      "risk": "medium",
+      "default_mode": "LOCAL_ONLY",
+      "operations": [
+        "witness.create"
+      ],
+      "adapter": {
+        "adapter_id": "CREATE_LOCAL_WITNESS",
+        "compatibility": true,
+        "implementation_binding": "EXISTING_GBTSELF_ACTION_BRIDGE_ADAPTER",
+        "source_worktree": "/Users/millysituated/RUORA-worktrees/gbtself-action-bridge-001/",
+        "service_identity": "com.ourself.core.ourselfd",
+        "known_local_endpoint": "http://127.0.0.1:49376",
+        "action_route": "POST /v1/actions",
+        "recontact_route": "POST /v1/recontact",
+        "actuator_id": "filesystem.create_witness",
+        "observer_id": "filesystem.observe_witness",
+        "replace_existing": false,
+        "candidate_binding_state": "NOT_CONNECTED"
+      },
+      "policy": {
+        "local_runtime_identity_required": true,
+        "receipt_required": true
+      }
+    }
+  },
+  "global_guards": {
+    "arbitrary_filesystem_access": "NOT_A_CAPABILITY",
+    "shell_string_interpolation": "DENY",
+    "unknown_capability": "DENY",
+    "unknown_operation": "DENY",
+    "missing_policy": "DENY",
+    "default_remote_execution": "DENY",
+    "authority_source": "OSOS_ONLY"
+  }
+}
