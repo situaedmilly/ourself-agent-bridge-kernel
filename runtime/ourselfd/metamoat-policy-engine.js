@@ -70,6 +70,9 @@ export class MetamoatPolicyEngine {
     if (decision.decision !== "ADMIT" || decision.client_id !== request.client_id ||
         decision.principal_id !== request.principal_id || decision.capability_id !== request.capability_id ||
         decision.operation_id !== request.operation_id || decision.target_ref !== request.target.ref ||
+        decision.target_digest !== sha256(stable(request.target)) ||
+        decision.parameters_digest !== request.parameters_digest ||
+        decision.runtime_id !== request.runtime_id || decision.host_id !== request.host_id ||
         decision.audience !== request.runtime_id || decision.request_id !== request.request_id ||
         typeof decision.jti !== "string" || !decision.jti) {
       fail("AUTHORITY", "OSOS_DECISION_SCOPE_MISMATCH");
@@ -102,9 +105,20 @@ export class MetamoatPolicyEngine {
       policy = null;
     }
     if (!policy || policy.enabled !== true) { fail("SCOPE", "POLICY_NOT_ENABLED"); return deny("POLICY_NOT_ENABLED", checks); }
-    const mode = policy.execution_mode || cap.runtime.mode;
-    if (mode === "DISABLED") { fail("CAPABILITY", "CAPABILITY_DISABLED"); return deny("CAPABILITY_DISABLED", checks); }
+    const modeRank = { DISABLED: 0, LOCAL_ONLY: 1, REMOTE_WITH_ADMISSION: 2 };
+    const configuredMode = cap.runtime.mode;
+    const policyMode = policy.execution_mode || configuredMode;
+    if (!(policyMode in modeRank) || !(configuredMode in modeRank) ||
+        modeRank[policyMode] > modeRank[configuredMode]) {
+      fail("CAPABILITY", "POLICY_MODE_EXCEEDS_REGISTRY_CEILING");
+      return deny("POLICY_MODE_EXCEEDS_REGISTRY_CEILING", checks);
+    }
+    if (configuredMode === "DISABLED" || policyMode === "DISABLED") {
+      fail("CAPABILITY", "CAPABILITY_DISABLED");
+      return deny("CAPABILITY_DISABLED", checks);
+    }
     if (!cap.runtime.available) { fail("CAPABILITY", "ACTUATOR_UNAVAILABLE"); return deny("ACTUATOR_UNAVAILABLE", checks); }
+    const mode = policyMode;
     pass("CAPABILITY_STATE");
 
     const issued = Date.parse(request.issued_at);
