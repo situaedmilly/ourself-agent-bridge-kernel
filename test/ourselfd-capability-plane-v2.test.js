@@ -45,6 +45,10 @@ function requestFixture(requestId, nonce, root) {
       capability_id: "repo.read",
       operation_id: "repo.read_file",
       target_ref: root,
+      target_digest: digest(stable({ ref: root, path: root, follow_symlinks: false })),
+      parameters_digest: digest(stable(parameters)),
+      runtime_id: "ourselfd-test",
+      host_id: "host-a",
       audience: "ourselfd-test"
     }
   };
@@ -122,4 +126,42 @@ test("capability lifecycle rejects skipped states and requires evidence at every
   lifecycle.advance("AVAILABLE", { actuator_health: "READY" });
   assert.equal(lifecycle.snapshot().state, "AVAILABLE");
   assert.throws(() => lifecycle.advance("ACTUATED", { receipt: "x" }), /LIFECYCLE_TRANSITION_INVALID/);
+});
+
+test("registry overrides cannot elevate a capability above its declared default ceiling", async () => {
+  const value = new CapabilityRegistry({ overrides: { "shell.execute": { mode: "LOCAL_ONLY" } } });
+  await assert.rejects(() => value.load(), /CAPABILITY_MODE_EXCEEDS_DEFAULT_CEILING/);
+});
+
+test("disabled capabilities cannot be marked available", async () => {
+  const value = await registry();
+  assert.throws(() => value.setAvailability("shell.execute", true), /DISABLED_CAPABILITY_CANNOT_BE_AVAILABLE/);
+});
+
+test("trusted policy cannot elevate a capability above its registry mode", async () => {
+  const value = await registry();
+  value.setAvailability("repo.read", true);
+  const engine = new MetamoatPolicyEngine({
+    registry: value,
+    verifyIdentityBinding: async () => true,
+    verifyAuthorityDecision: async () => true,
+    consumeNonce: async () => true,
+    resolvePolicy: async () => ({
+      enabled: true,
+      execution_mode: "REMOTE_WITH_ADMISSION",
+      scope: { allowed_roots: [process.cwd()], allow_symlinks: false },
+      effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" }
+    })
+  });
+  const request = requestFixture("r4", "nonce-r4", process.cwd());
+  assert.equal((await engine.evaluate(request)).code, "POLICY_MODE_EXCEEDS_REGISTRY_CEILING");
+});
+
+test("OSOS decision must bind the complete target and parameters", async () => {
+  const value = await registry();
+  value.setAvailability("repo.read", true);
+  const engine = policyEngine(value);
+  const request = requestFixture("r5", "nonce-r5", process.cwd());
+  request.target.path = process.cwd() + "/different-target";
+  assert.equal((await engine.evaluate(request)).code, "OSOS_DECISION_SCOPE_MISMATCH");
 });
