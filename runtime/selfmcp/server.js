@@ -152,7 +152,9 @@ export function createSELFMCPServer({
     if (!isRequest(message)) {
       if (message?.jsonrpc === "2.0" && typeof message.method === "string" && message.method.startsWith("notifications/")) {
         if (message.method === "notifications/initialized") session.initialized = true;
-        return false;
+        res.writeHead(202, { "cache-control": "no-store" });
+        res.end();
+        return true;
       }
       json(res, 400, rpcError(message?.id, -32600, "Invalid Request"));
       return true;
@@ -228,6 +230,12 @@ export function createSELFMCPServer({
       const client = authenticate(req);
       if (!client) return json(res, 401, { error: "AUTHENTICATION_REQUIRED" }, { "www-authenticate": 'Bearer realm="SELFMCP"' });
 
+      if (req.method === "GET" && req.url === "/mcp") {
+        const session = authorizedSession(req, client);
+        if (!session) return json(res, 404, { error: "SESSION_NOT_FOUND" });
+        res.writeHead(405, { allow: "POST, DELETE", "cache-control": "no-store" });
+        return res.end();
+      }
       if (req.method === "DELETE") {
         const session = authorizedSession(req, client);
         if (!session) return json(res, 404, { error: "SESSION_NOT_FOUND" });
@@ -241,6 +249,10 @@ export function createSELFMCPServer({
       const contentType = String(req.headers["content-type"] || "");
       if (!contentType.toLowerCase().includes("application/json")) {
         return json(res, 415, { error: "CONTENT_TYPE_UNSUPPORTED" });
+      }
+      const accept = String(req.headers.accept || "");
+      if (!accept.includes("application/json") || !accept.includes("text/event-stream")) {
+        return json(res, 406, { error: "ACCEPT_MUST_INCLUDE_JSON_AND_EVENT_STREAM" });
       }
       const message = await readBody(req);
       if (Array.isArray(message)) return json(res, 400, rpcError(null, -32600, "Batch requests are not supported"));
