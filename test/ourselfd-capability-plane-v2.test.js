@@ -53,7 +53,7 @@ test("policy scope is resolved from trusted policy, not caller-supplied scope", 
     parameters, parameters_digest: digest(stable(parameters)),
     nonce: "nonce-r2", issued_at: new Date(Date.now() - 1000).toISOString(),
     expires_at: new Date(Date.now() + 60_000).toISOString(),
-    execution_context: { local: true },
+    execution_context: { local: true },\n    actuator_id: "actuator-a",
     scope: { allowed_roots: ["/"] },
     identity_binding: {
       client_id: "client-a", principal_id: "principal-a", runtime_id: "ourselfd-test",
@@ -71,7 +71,7 @@ test("policy scope is resolved from trusted policy, not caller-supplied scope", 
     resolvePolicy: async () => ({
       enabled: true,
       execution_mode: "LOCAL_ONLY",
-      scope: { allowed_roots: [root], allow_symlinks: false }
+      scope: { allowed_roots: [root], allow_symlinks: false },\n      effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" }
     })
   });
   const result = await engine.evaluate(request);
@@ -108,7 +108,7 @@ test("nonce replay is rejected after a successful admission evaluation", async (
   const engine = new MetamoatPolicyEngine({
     registry: value,
     verifyAuthorityDecision: async () => true,
-    resolvePolicy: async () => ({ enabled: true, execution_mode: "LOCAL_ONLY", scope: { allowed_roots: [root] } })
+    consumeNonce: async ({ nonce }) => { if (globalThis.__usedNonces?.has(nonce)) return false; globalThis.__usedNonces ||= new Set(); globalThis.__usedNonces.add(nonce); return true; },\n    resolvePolicy: async () => ({ enabled: true, execution_mode: "LOCAL_ONLY", scope: { allowed_roots: [root] }, effect: { observer_id: "observer-a", independent: true, receipt_sink_id: "receipt-store-a" } })
   });
   assert.equal((await engine.evaluate(request)).decision, "ADMIT");
   const replay = await engine.evaluate(request);
