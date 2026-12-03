@@ -29,7 +29,7 @@ export class MetamoatPolicyEngine {
     const fail = (name, code) => checks.push({ moat: name, result: "DENY", code });
     if (!request || typeof request !== "object") return deny("REQUEST_INVALID", checks);
 
-    const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision"];
+    const required = ["request_id","client_id","principal_id","runtime_id","host_id","session_id","capability_id","operation_id","target","nonce","issued_at","expires_at","authority_decision","actuator_id"];
     for (const key of required) {
       if (request[key] === undefined || request[key] === null || request[key] === "") {
         fail("IDENTITY", `FIELD_REQUIRED:${key}`);
