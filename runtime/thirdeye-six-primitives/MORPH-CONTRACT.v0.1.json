@@ -2,7 +2,7 @@
   "morph_id": "THIRDEYE-SIX-PRIMITIVES-001",
   "version": "0.1.0",
   "source_graph": "specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json",
-  "source_commit": "1f8f203b489de9f2167988f9dadf843e53521cd8",
+  "source_commit": "eb4c9e2e55a2b937ad37450e1c2a28ba53900792",
   "primitive_order": [
     "CHAMBOXREALITY",
     "ACTIMANIRUN",

@@ -12,7 +12,7 @@ const fixture = graph => ({
   boundary: { scope: 'LOCAL_SPECIFICATION', requested_effect: 'LOCAL_SPECIFICATION' },
   model_proposal: { proposal: 'Integrate six named primitives as non-authoritative graph nodes' },
   graph,
-  observed_inputs: [{ type: 'SOURCE_RECONTACT', commit: '1f8f203b489de9f2167988f9dadf843e53521cd8' }]
+  observed_inputs: [{ type: 'SOURCE_RECONTACT', commit: 'eb4c9e2e55a2b937ad37450e1c2a28ba53900792' }]
 });
 
 test('the six primitive registry is exact and ordered', () => {

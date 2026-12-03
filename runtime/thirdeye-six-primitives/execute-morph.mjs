@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { executeSixPrimitiveMorph, SIX_PRIMITIVES } from './six-primitives.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const baseCommit = '1f8f203b489de9f2167988f9dadf843e53521cd8';
+const baseCommit = 'eb4c9e2e55a2b937ad37450e1c2a28ba53900792';
 const sourcePath = resolve(root, 'specifications/selfgraph-agentbridge/AGENTBRIDGE-SELFGRAPH.v0.3.json');
 const outputDir = resolve(root, 'runtime/thirdeye-six-primitives/output');
 await mkdir(outputDir, { recursive: true });
