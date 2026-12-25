@@ -84,7 +84,7 @@ test("M3: tools/list exposes contract discovery only, not an unadmitted actuator
     const listed = await post(base, tokenA, { jsonrpc: "2.0", id: 2, method: "tools/list" }, sessionId);
     assert.equal(listed.status, 200);
     const tools = (await listed.json()).result.tools;
-    assert.deepEqual(tools.map((tool) => tool.name), ["ourself.capabilities"]);
+    assert.deepEqual(tools.map((tool) => tool.name), ["ourself.capabilities", "gptself.session_context"]);
 
     const called = await post(base, tokenA, {
       jsonrpc: "2.0", id: 3, method: "tools/call",
@@ -143,5 +143,102 @@ test("M5: expired sessions cannot be revived by activity", async () => {
     currentTime = 1200;
     const expired = await post(base, tokenA, { jsonrpc: "2.0", id: 2, method: "ping" }, sessionId);
     assert.equal(expired.status, 404);
+  } finally { await service.stop(); }
+});
+
+
+test("GPTSELF session correlation records only a scoped opaque reference, never the provider value", async () => {
+  const { service, base } = await fixture();
+  try {
+    const init = await post(base, tokenA, {
+      jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "chatgpt", version: "test" } }
+    });
+    const sessionId = init.headers.get("mcp-session-id");
+    await post(base, tokenA, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
+
+    const providerSession = "ANONYMIZED-OPENAI-SESSION-FIXTURE-DO-NOT-RETAIN";
+    const request = {
+      jsonrpc: "2.0", id: 2, method: "tools/call",
+      params: {
+        name: "gptself.session_context",
+        arguments: {},
+        _meta: { "openai/session": providerSession }
+      }
+    };
+    const first = await post(base, tokenA, request, sessionId);
+    assert.equal(first.status, 200);
+    const firstResult = (await first.json()).result;
+    assert.equal(firstResult.isError, false);
+    const firstContext = JSON.parse(firstResult.content[0].text);
+    assert.equal(firstContext.correlation_available, true);
+    assert.equal(firstContext.correlation_source, "params._meta[openai/session]");
+    assert.equal(firstContext.correlation_scope, "authenticated_client_and_principal_scoped");
+    assert.equal(firstContext.session_history_access, false);
+    assert.equal(firstContext.project_access, false);
+    assert.equal(firstContext.account_access, false);
+    assert.equal(firstContext.authorization_granted, false);
+    assert.equal(firstContext.raw_session_identifier_retained, false);
+    assert.notEqual(firstContext.correlation_ref, providerSession);
+    assert.equal(JSON.stringify(firstContext).includes(providerSession), false);
+
+    const second = await post(base, tokenA, { ...request, id: 3 }, sessionId);
+    const secondContext = JSON.parse((await second.json()).result.content[0].text);
+    assert.equal(secondContext.correlation_ref, firstContext.correlation_ref);
+  } finally { await service.stop(); }
+});
+
+test("GPTSELF session correlation is unavailable without provider metadata and cannot be supplied as tool arguments", async () => {
+  const { service, base } = await fixture();
+  try {
+    const init = await post(base, tokenA, {
+      jsonrpc: "2.0", id: 1, method: "initialize",
+      params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: "test", version: "1" } }
+    });
+    const sessionId = init.headers.get("mcp-session-id");
+    await post(base, tokenA, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
+
+    const spoof = await post(base, tokenA, {
+      jsonrpc: "2.0", id: 2, method: "tools/call",
+      params: { name: "gptself.session_context", arguments: { "openai/session": "caller-spoof" } }
+    }, sessionId);
+    assert.equal((await spoof.json()).result.isError, true);
+
+    const read = await post(base, tokenA, {
+      jsonrpc: "2.0", id: 3, method: "tools/call",
+      params: { name: "gptself.session_context", arguments: {} }
+    }, sessionId);
+    const context = JSON.parse((await read.json()).result.content[0].text);
+    assert.equal(context.correlation_available, false);
+    assert.equal(context.correlation_ref, null);
+    assert.equal(context.authorization_granted, false);
+  } finally { await service.stop(); }
+});
+
+test("GPTSELF provider correlation is isolated by authenticated client and principal", async () => {
+  const { service, base } = await fixture();
+  try {
+    async function open(token, clientName) {
+      const init = await post(base, token, {
+        jsonrpc: "2.0", id: 1, method: "initialize",
+        params: { protocolVersion: "2025-03-26", capabilities: {}, clientInfo: { name: clientName, version: "1" } }
+      });
+      const sessionId = init.headers.get("mcp-session-id");
+      await post(base, token, { jsonrpc: "2.0", method: "notifications/initialized" }, sessionId);
+      return sessionId;
+    }
+    const sessionA = await open(tokenA, "client-a");
+    const sessionB = await open(tokenB, "client-b");
+    const providerSession = "same-provider-session";
+    async function read(token, sessionId, id) {
+      const response = await post(base, token, {
+        jsonrpc: "2.0", id, method: "tools/call",
+        params: { name: "gptself.session_context", arguments: {}, _meta: { "openai/session": providerSession } }
+      }, sessionId);
+      return JSON.parse((await response.json()).result.content[0].text).correlation_ref;
+    }
+    const refA = await read(tokenA, sessionA, 2);
+    const refB = await read(tokenB, sessionB, 3);
+    assert.notEqual(refA, refB);
   } finally { await service.stop(); }
 });
