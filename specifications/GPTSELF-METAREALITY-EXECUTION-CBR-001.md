@@ -23,6 +23,14 @@ Dropbox is part of campaign continuity and documentation custody. This CBR is al
 - Dropbox search found the existing `/Activeadults4 Team Folder/OURSELF` folder. Existing content is preserved.
 - Desktop Commander reports OURSELFMAC.local offline. No local runtime inspection or deployment can be claimed.
 
+## Campaign review artifact
+
+Draft PR: https://github.com/situaedmilly/ourself-agent-bridge-kernel/pull/39
+
+PR head: `179c549bf857ba00f732006afd300d311176c42d`
+
+The draft PR is open and unmerged. It targets the clean SELFMCP gateway branch as a stacked review; PR #37 and PR #38 remain unchanged.
+
 ## Work executed in this campaign
 
 ### CBR-001.1 — Isolated source branch
