@@ -10,6 +10,7 @@ const PROTOCOL_VERSION = "2025-03-26";
 const SESSION_TTL_MS = 30 * 60 * 1000;
 const MAX_BODY_BYTES = 1024 * 1024;
 const CAPABILITY_TOOL = "ourself.capabilities";
+const SESSION_CONTEXT_TOOL = "gptself.session_context";
 
 const sha256 = (value) => crypto.createHash("sha256").update(value).digest("hex");
 const safeEqual = (a, b) => {
@@ -94,6 +95,9 @@ export function createSELFMCPServer({
   now = () => Date.now()
 } = {}) {
   const sessions = new Map();
+  // Provider session identifiers are never retained. Only a client/principal-scoped
+  // digest and a bridge-local correlation reference are held in memory.
+  const sessionCorrelations = new Map();
   let contractPromise;
 
   const getContract = () => {
@@ -118,6 +122,31 @@ export function createSELFMCPServer({
     for (const [id, session] of sessions) {
       if (session.expiresAt <= current) sessions.delete(id);
     }
+    for (const [digest, correlation] of sessionCorrelations) {
+      if (correlation.expiresAt <= current) sessionCorrelations.delete(digest);
+    }
+  };
+
+  const captureOpenAiSessionCorrelation = (params, session) => {
+    const meta = params?._meta;
+    const externalSession = meta && typeof meta === "object" && !Array.isArray(meta)
+      ? meta["openai/session"] : null;
+    if (typeof externalSession !== "string" || externalSession.length === 0 || externalSession.length > 512) return;
+
+    // Scope the digest to the authenticated installation and principal. The raw
+    // provider value is discarded immediately and is never logged or returned.
+    const digest = sha256(session.clientId + "\\0" + session.principal + "\\0" + externalSession);
+    const current = now();
+    let correlation = sessionCorrelations.get(digest);
+    if (!correlation) {
+      correlation = { ref: crypto.randomUUID(), createdAt: current, expiresAt: current + sessionTtlMs };
+      sessionCorrelations.set(digest, correlation);
+    } else {
+      correlation.expiresAt = current + sessionTtlMs;
+    }
+    session.openaiCorrelationRef = correlation.ref;
+    session.openaiCorrelationDigest = digest;
+    session.openaiCorrelationObservedAt = current;
   };
 
   const createSession = (client, protocolVersion) => {
@@ -152,6 +181,14 @@ export function createSELFMCPServer({
     name: CAPABILITY_TOOL,
     title: "OURSELF capability registry",
     description: "Returns the versioned SELFMCP gateway contract and capability admission boundaries. This is static contract discovery, not live runtime health, admission, or execution.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  };
+
+  const sessionContextTool = {
+    name: SESSION_CONTEXT_TOOL,
+    title: "GPTSELF session correlation",
+    description: "Reports whether ChatGPT supplied an anonymized openai/session correlation value on this authenticated MCP session. Correlation only: this does not grant access to conversation history, Projects, account data, or execution authority.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   };
@@ -191,10 +228,36 @@ export function createSELFMCPServer({
 
     if (message.method === "ping") return json(res, 200, rpcResult(id, {}));
     if (message.method === "tools/list") {
-      return json(res, 200, rpcResult(id, { tools: [capabilityTool] }));
+      return json(res, 200, rpcResult(id, { tools: [capabilityTool, sessionContextTool] }));
     }
     if (message.method === "tools/call") {
+      captureOpenAiSessionCorrelation(params, session);
       const name = params.name;
+      if (name === SESSION_CONTEXT_TOOL) {
+        const args = params.arguments ?? {};
+        if (!args || typeof args !== "object" || Array.isArray(args) || Object.keys(args).length !== 0) {
+          return json(res, 200, rpcResult(id, {
+            content: [{ type: "text", text: "INVALID_ARGUMENTS: gptself.session_context accepts an empty object." }],
+            isError: true
+          }));
+        }
+        return json(res, 200, rpcResult(id, {
+          content: [{ type: "text", text: JSON.stringify({
+            provider: "openai_chatgpt",
+            correlation_available: Boolean(session.openaiCorrelationRef),
+            correlation_ref: session.openaiCorrelationRef ?? null,
+            correlation_source: session.openaiCorrelationRef ? "params._meta[openai/session]" : null,
+            correlation_scope: "authenticated_client_and_principal_scoped",
+            metadata_assurance: "UNVERIFIED_CORRELATION_METADATA",
+            session_history_access: false,
+            project_access: false,
+            account_access: false,
+            authorization_granted: false,
+            raw_session_identifier_retained: false
+          }, null, 2) }],
+          isError: false
+        }));
+      }
       if (name !== CAPABILITY_TOOL) {
         return json(res, 200, rpcResult(id, {
           content: [{ type: "text", text: "CAPABILITY_NOT_ADMITTED: no actuator is currently admitted for this SELFMCP client principal." }],
